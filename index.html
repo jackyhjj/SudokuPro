@@ -1636,11 +1636,27 @@
             game_over: gameOver
         };
 
-        const { error } = await supabaseClient
+        const { data: existing } = await supabaseClient
             .from('game_states')
-            .upsert({ user_id: currentUser.id, board_data: gameState, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+            .select('id')
+            .eq('user_id', currentUser.id)
+            .maybeSingle();
 
-        if (error) showToast('Save failed: ' + error.message, 'error');
+        let dbError;
+        if (existing) {
+            const { error } = await supabaseClient
+                .from('game_states')
+                .update({ board_data: gameState, updated_at: new Date().toISOString() })
+                .eq('id', existing.id);
+            dbError = error;
+        } else {
+            const { error } = await supabaseClient
+                .from('game_states')
+                .insert({ user_id: currentUser.id, board_data: gameState, updated_at: new Date().toISOString() });
+            dbError = error;
+        }
+
+        if (dbError) showToast('Save failed: ' + dbError.message, 'error');
         else showToast('Game saved to cloud!', 'success');
     }
 
@@ -1650,11 +1666,15 @@
 
         showToast('⏳ Loading from cloud...', 'info');
         const { data, error } = await supabaseClient
-            .from('game_states').select('board_data').eq('user_id', currentUser.id).single();
+            .from('game_states')
+            .select('board_data')
+            .eq('user_id', currentUser.id)
+            .order('updated_at', { ascending: false })
+            .limit(1);
 
-        if (error || !data) return showToast('No saved game found.', 'info');
+        if (error || !data || data.length === 0) return showToast('No saved game found.', 'info');
 
-        const state = data.board_data;
+        const state = data[0].board_data;
         currentBoard = state.current_board;
         puzzleBoard = state.puzzle_board;
         solutionBoard = state.solution_board;
