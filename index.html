@@ -1639,7 +1639,7 @@
 
         const { data: existingRecords, error: selectError } = await supabaseClient
             .from('game_states')
-            .select('id')
+            .select('user_id')
             .eq('user_id', currentUser.id)
             .order('updated_at', { ascending: false })
             .limit(1);
@@ -1651,7 +1651,7 @@
             const { error } = await supabaseClient
                 .from('game_states')
                 .update({ board_data: gameState, updated_at: new Date().toISOString() })
-                .eq('id', existingRecords[0].id);
+                .eq('user_id', currentUser.id);
             dbError = error;
         } else {
             const { error } = await supabaseClient
