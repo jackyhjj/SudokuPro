@@ -1637,7 +1637,7 @@
             game_over: gameOver
         };
 
-        const { data: existingRecords } = await supabaseClient
+        const { data: existingRecords, error: selectError } = await supabaseClient
             .from('game_states')
             .select('id')
             .eq('user_id', currentUser.id)
@@ -1645,7 +1645,9 @@
             .limit(1);
 
         let dbError;
-        if (existingRecords && existingRecords.length > 0) {
+        if (selectError) {
+            dbError = selectError;
+        } else if (existingRecords && existingRecords.length > 0) {
             const { error } = await supabaseClient
                 .from('game_states')
                 .update({ board_data: gameState, updated_at: new Date().toISOString() })
