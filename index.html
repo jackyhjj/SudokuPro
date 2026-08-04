@@ -24,7 +24,7 @@
             --text-primary: #e2e8f0;
             --text-secondary: #94a3b8;
             --text-given: #f1f5f9;
-            --text-user: #818cf8;
+            --text-user: #38bdf8;
             --text-error: #f87171;
             --accent-primary: #6366f1;
             --accent-secondary: #8b5cf6;
@@ -58,7 +58,7 @@
             --text-primary: #0f172a;
             --text-secondary: #64748b;
             --text-given: #1e293b;
-            --text-user: #4f46e5;
+            --text-user: #0284c7;
             --text-error: #ef4444;
             --shadow-glow: 0 0 15px rgba(99, 102, 241, 0.2);
             --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.1);
@@ -1616,6 +1616,7 @@
             updateAuthUI();
             showToast('You have been signed out.', 'info');
             toggleAuthModal();
+            startNewGame(difficulty);
         }
     }
 
