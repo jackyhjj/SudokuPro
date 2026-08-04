@@ -40,7 +40,28 @@
             --radius-md: 12px;
             --radius-lg: 16px;
             --radius-xl: 20px;
-            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        :root.light-theme {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #e2e8f0;
+            --bg-card: #ffffff;
+            --bg-cell: #ffffff;
+            --bg-cell-hover: #f1f5f9;
+            --bg-cell-selected: rgba(99, 102, 241, 0.2);
+            --bg-cell-highlight: rgba(99, 102, 241, 0.05);
+            --bg-cell-same-number: rgba(168, 85, 247, 0.15);
+            --border-grid: #cbd5e1;
+            --border-box: #4f46e5;
+            --border-cell: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --text-given: #1e293b;
+            --text-user: #4f46e5;
+            --text-error: #ef4444;
+            --shadow-glow: 0 0 15px rgba(99, 102, 241, 0.2);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.1);
         }
 
         * {
@@ -60,9 +81,9 @@
             align-items: center;
             overflow-x: hidden;
             padding-bottom: env(safe-area-inset-bottom);
+            transition: background 0.3s, color 0.3s;
         }
 
-        /* Background animated gradient */
         body::before {
             content: '';
             position: fixed;
@@ -83,7 +104,6 @@
             100% { transform: translate(-5%, 3%) rotate(3deg); }
         }
 
-        /* ===== HEADER ===== */
         .app-header {
             position: relative;
             z-index: 10;
@@ -127,7 +147,7 @@
 
         .header-actions {
             display: flex;
-            gap: 8px;
+            gap: 6px;
         }
 
         .header-btn {
@@ -157,7 +177,6 @@
             color: white;
         }
 
-        /* ===== AUTH MODAL ===== */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -171,16 +190,14 @@
             animation: fadeIn 0.3s ease;
         }
 
-        .modal-overlay.active {
-            display: flex;
-        }
+        .modal-overlay.active { display: flex; }
 
         @keyframes fadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
         }
 
-        .auth-modal {
+        .auth-modal, .stats-modal {
             background: var(--bg-card);
             border-radius: var(--radius-xl);
             padding: 32px 28px;
@@ -189,6 +206,8 @@
             box-shadow: var(--shadow-card), 0 0 40px rgba(99, 102, 241, 0.15);
             border: 1px solid rgba(99, 102, 241, 0.2);
             animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            color: var(--text-primary);
         }
 
         @keyframes slideUp {
@@ -196,7 +215,7 @@
             to { transform: translateY(0); opacity: 1; }
         }
 
-        .auth-modal h2 {
+        .auth-modal h2, .stats-modal h2 {
             font-size: 24px;
             font-weight: 700;
             margin-bottom: 6px;
@@ -206,15 +225,13 @@
             background-clip: text;
         }
 
-        .auth-modal p {
+        .auth-modal p, .stats-modal p {
             color: var(--text-secondary);
             font-size: 14px;
             margin-bottom: 24px;
         }
 
-        .auth-input-group {
-            margin-bottom: 16px;
-        }
+        .auth-input-group { margin-bottom: 16px; }
 
         .auth-input-group label {
             display: block;
@@ -273,16 +290,15 @@
 
         .auth-btn-secondary {
             background: var(--bg-secondary);
-            color: var(--text-secondary);
+            color: var(--text-primary);
             border: 1px solid var(--border-cell);
         }
 
         .auth-btn-secondary:hover {
             border-color: var(--accent-primary);
-            color: var(--text-primary);
         }
 
-        .auth-close {
+        .modal-close {
             position: absolute;
             top: 16px;
             right: 16px;
@@ -294,19 +310,36 @@
             padding: 4px;
         }
 
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            color: var(--accent-success);
-            padding: 6px 12px;
-            background: rgba(52, 211, 153, 0.1);
-            border-radius: var(--radius-sm);
-            border: 1px solid rgba(52, 211, 153, 0.2);
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
         }
 
-        /* ===== GAME INFO BAR ===== */
+        .stat-box {
+            background: var(--bg-secondary);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-cell);
+            text-align: center;
+        }
+
+        .stat-box .stat-val {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-box .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
         .game-info-bar {
             position: relative;
             z-index: 10;
@@ -326,14 +359,8 @@
             color: var(--text-secondary);
         }
 
-        .info-item .icon {
-            font-size: 16px;
-        }
-
-        .info-value {
-            font-weight: 600;
-            color: var(--text-primary);
-        }
+        .info-item .icon { font-size: 16px; }
+        .info-value { font-weight: 600; color: var(--text-primary); }
 
         .difficulty-badge {
             padding: 4px 12px;
@@ -344,29 +371,10 @@
             letter-spacing: 0.5px;
         }
 
-        .difficulty-easy {
-            background: rgba(52, 211, 153, 0.15);
-            color: #34d399;
-            border: 1px solid rgba(52, 211, 153, 0.3);
-        }
-
-        .difficulty-medium {
-            background: rgba(251, 191, 36, 0.15);
-            color: #fbbf24;
-            border: 1px solid rgba(251, 191, 36, 0.3);
-        }
-
-        .difficulty-hard {
-            background: rgba(248, 113, 113, 0.15);
-            color: #f87171;
-            border: 1px solid rgba(248, 113, 113, 0.3);
-        }
-
-        .difficulty-expert {
-            background: rgba(168, 85, 247, 0.15);
-            color: #a855f7;
-            border: 1px solid rgba(168, 85, 247, 0.3);
-        }
+        .difficulty-easy { background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); }
+        .difficulty-medium { background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+        .difficulty-hard { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); }
+        .difficulty-expert { background: rgba(168, 85, 247, 0.15); color: #a855f7; border: 1px solid rgba(168, 85, 247, 0.3); }
 
         .mistakes-display .mistake-dot {
             display: inline-block;
@@ -383,7 +391,6 @@
             box-shadow: 0 0 6px rgba(248, 113, 113, 0.5);
         }
 
-        /* ===== SUDOKU GRID ===== */
         .grid-wrapper {
             position: relative;
             z-index: 10;
@@ -413,7 +420,7 @@
             font-size: clamp(16px, 4.5vw, 24px);
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.15s ease;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
             background: var(--bg-cell);
             color: var(--text-user);
             position: relative;
@@ -421,41 +428,26 @@
             -webkit-user-select: none;
             border: 0.5px solid var(--border-cell);
         }
-
-        /* 3×3 box borders */
-        .cell[data-col="2"], .cell[data-col="5"] {
-            border-right: 2px solid var(--border-box);
+        
+        .cell.reveal {
+            animation: fadeInCell 0.4s ease forwards;
+            opacity: 0;
         }
-        .cell[data-row="2"], .cell[data-row="5"] {
-            border-bottom: 2px solid var(--border-box);
-        }
-
-        .cell.given {
-            color: var(--text-given);
-            font-weight: 700;
+        
+        @keyframes fadeInCell {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
         }
 
-        .cell.selected {
-            background: var(--bg-cell-selected);
-            box-shadow: inset 0 0 0 2px var(--accent-primary);
-        }
+        .cell[data-col="2"], .cell[data-col="5"] { border-right: 2px solid var(--border-box); }
+        .cell[data-row="2"], .cell[data-row="5"] { border-bottom: 2px solid var(--border-box); }
 
-        .cell.highlighted {
-            background: var(--bg-cell-highlight);
-        }
-
-        .cell.same-number {
-            background: var(--bg-cell-same-number);
-        }
-
-        .cell.error {
-            color: var(--text-error);
-            animation: shake 0.4s ease;
-        }
-
-        .cell.error-flash {
-            background: rgba(248, 113, 113, 0.2) !important;
-        }
+        .cell.given { color: var(--text-given); font-weight: 700; }
+        .cell.selected { background: var(--bg-cell-selected); box-shadow: inset 0 0 0 2px var(--accent-primary); }
+        .cell.highlighted { background: var(--bg-cell-highlight); }
+        .cell.same-number { background: var(--bg-cell-same-number); }
+        .cell.error { color: var(--text-error); animation: shake 0.4s ease; }
+        .cell.error-flash { background: rgba(248, 113, 113, 0.2) !important; }
 
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
@@ -463,14 +455,18 @@
             75% { transform: translateX(3px); }
         }
 
-        .cell.correct-flash {
-            animation: correctPop 0.3s ease;
-        }
-
+        .cell.correct-flash { animation: correctPop 0.3s ease; }
+        .cell.ripple { animation: rippleEffect 0.4s ease-out; }
+        
         @keyframes correctPop {
             0% { transform: scale(1); }
             50% { transform: scale(1.15); }
             100% { transform: scale(1); }
+        }
+        
+        @keyframes rippleEffect {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.5); background: var(--bg-cell-selected); }
+            100% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); background: var(--bg-cell); }
         }
 
         .cell .pencil-marks {
@@ -494,7 +490,6 @@
             opacity: 0.7;
         }
 
-        /* ===== ACTION BAR ===== */
         .action-bar {
             position: relative;
             z-index: 10;
@@ -521,10 +516,7 @@
             font-family: inherit;
         }
 
-        .action-btn .action-icon {
-            font-size: 20px;
-        }
-
+        .action-btn .action-icon { font-size: 20px; }
         .action-btn .action-label {
             font-size: 10px;
             font-weight: 500;
@@ -537,12 +529,8 @@
             color: var(--accent-primary);
             background: rgba(99, 102, 241, 0.1);
         }
+        .action-btn.active { box-shadow: 0 0 12px rgba(99, 102, 241, 0.2); }
 
-        .action-btn.active {
-            box-shadow: 0 0 12px rgba(99, 102, 241, 0.2);
-        }
-
-        /* ===== NUMPAD ===== */
         .numpad {
             position: relative;
             z-index: 10;
@@ -584,17 +572,9 @@
             background: rgba(99, 102, 241, 0.1);
             transform: translateY(-1px);
         }
+        .numpad-btn:active { transform: scale(0.95); }
+        .numpad-btn.completed { opacity: 0.25; pointer-events: none; }
 
-        .numpad-btn:active {
-            transform: scale(0.95);
-        }
-
-        .numpad-btn.completed {
-            opacity: 0.25;
-            pointer-events: none;
-        }
-
-        /* ===== DIFFICULTY SELECTOR ===== */
         .new-game-panel {
             position: relative;
             z-index: 10;
@@ -623,23 +603,14 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-
-        .diff-btn:hover {
-            transform: translateY(-1px);
-        }
-
-        .diff-btn.selected {
-            color: white;
-            border-color: transparent;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-        }
+        .diff-btn:hover { transform: translateY(-1px); }
+        .diff-btn.selected { color: white; border-color: transparent; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
 
         .diff-btn[data-diff="easy"].selected { background: linear-gradient(135deg, #34d399, #06b6d4); }
         .diff-btn[data-diff="medium"].selected { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
         .diff-btn[data-diff="hard"].selected { background: linear-gradient(135deg, #f87171, #ef4444); }
         .diff-btn[data-diff="expert"].selected { background: linear-gradient(135deg, #a855f7, #7c3aed); }
 
-        /* ===== WIN SCREEN ===== */
         .win-overlay {
             display: none;
             position: fixed;
@@ -650,11 +621,10 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
+            overflow: hidden;
         }
 
-        .win-overlay.active {
-            display: flex;
-        }
+        .win-overlay.active { display: flex; }
 
         .win-card {
             background: var(--bg-card);
@@ -666,6 +636,9 @@
             box-shadow: var(--shadow-card), 0 0 60px rgba(99, 102, 241, 0.2);
             border: 1px solid rgba(99, 102, 241, 0.3);
             animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 2001;
+            color: var(--text-primary);
         }
 
         .win-card .trophy { font-size: 64px; margin-bottom: 16px; }
@@ -702,7 +675,20 @@
             box-shadow: 0 8px 24px rgba(99, 102, 241, 0.5);
         }
 
-        /* ===== TOAST NOTIFICATIONS ===== */
+        /* Confetti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall 3s linear forwards;
+            z-index: 2000;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
         .toast-container {
             position: fixed;
             top: 20px;
@@ -739,50 +725,35 @@
             from { opacity: 1; }
             to { opacity: 0; transform: translateY(-10px); }
         }
-
-        /* ===== LOADING SPINNER ===== */
-        .spinner {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-top-color: white;
-            border-radius: 50%;
-            animation: spin 0.6s linear infinite;
-            margin-right: 6px;
-            vertical-align: middle;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
     </style>
 </head>
 <body>
 
-    <!-- Toast Container -->
     <div class="toast-container" id="toast-container"></div>
 
-    <!-- ===== HEADER ===== -->
     <header class="app-header">
         <div class="app-logo">
             <div class="app-logo-icon">S</div>
             <span class="app-logo-text">Sudoku Pro</span>
         </div>
         <div class="header-actions">
+            <button class="header-btn" id="btn-sound" onclick="toggleMute()" title="Toggle Sound">🔊</button>
+            <button class="header-btn" id="btn-theme" onclick="toggleTheme()" title="Toggle Theme">🌙</button>
+            <button class="header-btn" id="btn-stats" onclick="toggleStatsModal()" title="Statistics">🏆</button>
             <button class="header-btn" id="btn-user" onclick="toggleAuthModal()" title="Account">👤</button>
             <button class="header-btn" id="btn-new-game" onclick="toggleNewGamePanel()" title="New Game">🎲</button>
         </div>
     </header>
 
-    <!-- ===== AUTH MODAL ===== -->
     <div class="modal-overlay" id="auth-modal">
-        <div class="auth-modal" style="position:relative;">
-            <button class="auth-close" onclick="toggleAuthModal()">✕</button>
-            <!-- Login / Register View -->
+        <div class="auth-modal">
+            <button class="modal-close" onclick="toggleAuthModal()">✕</button>
             <div id="auth-form-view">
                 <h2>Welcome Back</h2>
                 <p>Sign in to sync your progress across devices</p>
+                <div id="auth-pending" style="display:none; color: var(--accent-warning); margin-bottom: 16px; font-size: 13px; font-weight: 600; padding: 10px; background: rgba(251, 191, 36, 0.1); border-radius: var(--radius-sm);">
+                    Confirmation pending. Please check your email to confirm your account.
+                </div>
                 <div class="auth-input-group">
                     <label for="user-email">Email</label>
                     <input type="email" id="user-email" placeholder="you@example.com">
@@ -796,7 +767,6 @@
                     <button class="auth-btn auth-btn-primary" onclick="loginUser()">Sign In</button>
                 </div>
             </div>
-            <!-- Logged In View -->
             <div id="auth-loggedin-view" style="display:none;">
                 <h2>Your Account</h2>
                 <p id="auth-user-email" style="margin-bottom:16px;"></p>
@@ -809,7 +779,47 @@
         </div>
     </div>
 
-    <!-- ===== GAME INFO BAR ===== -->
+    <div class="modal-overlay" id="stats-modal">
+        <div class="stats-modal">
+            <button class="modal-close" onclick="toggleStatsModal()">✕</button>
+            <h2>Game Statistics</h2>
+            <p>Your performance across all games</p>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-played">0</div>
+                    <div class="stat-label">Played</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-won">0</div>
+                    <div class="stat-label">Won</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-win-pct">0%</div>
+                    <div class="stat-label">Win %</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-streak">0</div>
+                    <div class="stat-label">Cur Streak</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-best-streak">0</div>
+                    <div class="stat-label">Best Streak</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-avg-time">00:00</div>
+                    <div class="stat-label">Avg Time</div>
+                </div>
+            </div>
+            <h3 style="font-size:14px; margin-bottom: 10px; color: var(--text-secondary); text-transform: uppercase;">Best Times</h3>
+            <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="stat-box"><div class="stat-val" id="stat-best-easy" style="font-size:14px;">--:--</div><div class="stat-label">Easy</div></div>
+                <div class="stat-box"><div class="stat-val" id="stat-best-medium" style="font-size:14px;">--:--</div><div class="stat-label">Med</div></div>
+                <div class="stat-box"><div class="stat-val" id="stat-best-hard" style="font-size:14px;">--:--</div><div class="stat-label">Hard</div></div>
+                <div class="stat-box"><div class="stat-val" id="stat-best-expert" style="font-size:14px;">--:--</div><div class="stat-label">Exp</div></div>
+            </div>
+        </div>
+    </div>
+
     <div class="game-info-bar">
         <div class="info-item">
             <span class="icon">⏱</span>
@@ -828,7 +838,6 @@
         </div>
     </div>
 
-    <!-- ===== NEW GAME PANEL ===== -->
     <div class="new-game-panel" id="new-game-panel" style="display:none;">
         <div class="difficulty-selector">
             <button class="diff-btn selected" data-diff="easy" onclick="selectDifficulty('easy')">Easy</button>
@@ -838,12 +847,10 @@
         </div>
     </div>
 
-    <!-- ===== SUDOKU GRID ===== -->
     <div class="grid-wrapper">
         <div class="sudoku-grid" id="sudoku-grid"></div>
     </div>
 
-    <!-- ===== ACTION BAR ===== -->
     <div class="action-bar">
         <button class="action-btn" id="btn-undo" onclick="undoMove()">
             <span class="action-icon">↩</span>
@@ -863,10 +870,8 @@
         </button>
     </div>
 
-    <!-- ===== NUMPAD ===== -->
     <div class="numpad" id="numpad"></div>
 
-    <!-- ===== WIN OVERLAY ===== -->
     <div class="win-overlay" id="win-overlay">
         <div class="win-card">
             <div class="trophy">🏆</div>
@@ -876,24 +881,232 @@
         </div>
     </div>
 
-    <!-- Supabase SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
-    // ========================================
-    // SUPABASE INITIALIZATION
-    // ========================================
+    // Audio Context Setup
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+    
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function playOscillator(freq, type, duration, vol) {
+        if (localStorage.getItem('sudoku-muted') === 'true') return;
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+    
+    function playPlaceSound() { playOscillator(440, 'sine', 0.08, 0.1); }
+    function playErrorSound() { playOscillator(200, 'sawtooth', 0.15, 0.1); }
+    function playClickSound() { playOscillator(800, 'sine', 0.03, 0.05); }
+    function playWinSound() {
+        if (localStorage.getItem('sudoku-muted') === 'true') return;
+        initAudio();
+        const now = audioCtx.currentTime;
+        [440, 554, 659].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.1, now + i * 0.15);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.15 + 0.3);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.15);
+            osc.stop(now + i * 0.15 + 0.3);
+        });
+    }
+
+    function hapticVibrate(pattern) {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+    }
+
+    document.addEventListener('click', () => { initAudio(); }, {once: true});
+
+    // Theme Setup
+    function applyTheme() {
+        const isLight = localStorage.getItem('sudoku-theme') === 'light';
+        if (isLight) {
+            document.documentElement.classList.add('light-theme');
+            document.getElementById('btn-theme').textContent = '☀️';
+        } else {
+            document.documentElement.classList.remove('light-theme');
+            document.getElementById('btn-theme').textContent = '🌙';
+        }
+    }
+    
+    function toggleTheme() {
+        const isLight = localStorage.getItem('sudoku-theme') === 'light';
+        localStorage.setItem('sudoku-theme', isLight ? 'dark' : 'light');
+        applyTheme();
+        playClickSound();
+    }
+    applyTheme();
+
+    // Mute Setup
+    function applyMuteState() {
+        const isMuted = localStorage.getItem('sudoku-muted') === 'true';
+        document.getElementById('btn-sound').textContent = isMuted ? '🔇' : '🔊';
+    }
+    function toggleMute() {
+        const isMuted = localStorage.getItem('sudoku-muted') === 'true';
+        localStorage.setItem('sudoku-muted', !isMuted);
+        applyMuteState();
+        if(!isMuted) playClickSound(); // Play sound if just unmuted
+    }
+    applyMuteState();
+
+    // Stats Setup
+    let gameStats = JSON.parse(localStorage.getItem('sudoku-stats')) || {
+        gamesPlayed: 0,
+        gamesWon: 0,
+        currentStreak: 0,
+        bestStreak: 0,
+        totalTime: 0,
+        bestTimes: { easy: null, medium: null, hard: null, expert: null }
+    };
+
+    function saveStats() {
+        localStorage.setItem('sudoku-stats', JSON.stringify(gameStats));
+    }
+    
+    function updateStatsWin(difficulty, time) {
+        gameStats.gamesPlayed++;
+        gameStats.gamesWon++;
+        gameStats.currentStreak++;
+        if (gameStats.currentStreak > gameStats.bestStreak) gameStats.bestStreak = gameStats.currentStreak;
+        gameStats.totalTime += time;
+        if (!gameStats.bestTimes[difficulty] || time < gameStats.bestTimes[difficulty]) {
+            gameStats.bestTimes[difficulty] = time;
+        }
+        saveStats();
+    }
+
+    function updateStatsLoss() {
+        gameStats.gamesPlayed++;
+        gameStats.currentStreak = 0;
+        gameStats.totalTime += timeElapsed;
+        saveStats();
+    }
+    
+    function toggleStatsModal() {
+        const modal = document.getElementById('stats-modal');
+        if (!modal.classList.contains('active')) {
+            document.getElementById('stat-played').textContent = gameStats.gamesPlayed;
+            document.getElementById('stat-won').textContent = gameStats.gamesWon;
+            const pct = gameStats.gamesPlayed === 0 ? 0 : Math.round((gameStats.gamesWon / gameStats.gamesPlayed) * 100);
+            document.getElementById('stat-win-pct').textContent = pct + '%';
+            document.getElementById('stat-streak').textContent = gameStats.currentStreak;
+            document.getElementById('stat-best-streak').textContent = gameStats.bestStreak;
+            const avgTime = gameStats.gamesWon === 0 ? 0 : Math.round(gameStats.totalTime / gameStats.gamesWon);
+            document.getElementById('stat-avg-time').textContent = formatTime(avgTime);
+            
+            document.getElementById('stat-best-easy').textContent = gameStats.bestTimes.easy ? formatTime(gameStats.bestTimes.easy) : '--:--';
+            document.getElementById('stat-best-medium').textContent = gameStats.bestTimes.medium ? formatTime(gameStats.bestTimes.medium) : '--:--';
+            document.getElementById('stat-best-hard').textContent = gameStats.bestTimes.hard ? formatTime(gameStats.bestTimes.hard) : '--:--';
+            document.getElementById('stat-best-expert').textContent = gameStats.bestTimes.expert ? formatTime(gameStats.bestTimes.expert) : '--:--';
+        }
+        modal.classList.toggle('active');
+        playClickSound();
+    }
+
+    // Local Autosave Setup
+    function saveLocal() {
+        const gameState = {
+            current_board: currentBoard,
+            puzzle_board: puzzleBoard,
+            solution_board: solutionBoard,
+            pencil_marks: pencilMarks.map(row => row.map(s => Array.from(s))),
+            time: timeElapsed,
+            mistakes: mistakes,
+            difficulty: difficulty,
+            hints_used: hintsUsed,
+            game_over: gameOver
+        };
+        localStorage.setItem('sudoku-autosave', JSON.stringify(gameState));
+    }
+    
+    function loadLocal() {
+        const saved = localStorage.getItem('sudoku-autosave');
+        if (saved) {
+            try {
+                const state = JSON.parse(saved);
+                currentBoard = state.current_board;
+                puzzleBoard = state.puzzle_board;
+                solutionBoard = state.solution_board;
+                pencilMarks = state.pencil_marks.map(row => row.map(arr => new Set(arr)));
+                timeElapsed = state.time || 0;
+                mistakes = state.mistakes || 0;
+                difficulty = state.difficulty || 'easy';
+                hintsUsed = state.hints_used || 0;
+                gameOver = state.game_over || false;
+                
+                selectedRow = -1;
+                selectedCol = -1;
+                moveHistory = [];
+                
+                const badge = document.getElementById('difficulty-badge');
+                badge.textContent = difficulty.toUpperCase();
+                badge.className = `difficulty-badge difficulty-${difficulty}`;
+                
+                updateMistakesUI();
+                updateTimer();
+                if (!gameOver) startTimer();
+                renderGrid(false);
+                renderNumpad();
+                
+                showToast('Game restored', 'success');
+                return true;
+            } catch (e) {
+                console.error("Local save corrupted", e);
+                localStorage.removeItem('sudoku-autosave');
+            }
+        }
+        return false;
+    }
+
+    // Confetti Animation
+    function triggerConfetti() {
+        const colors = ['#6366f1', '#34d399', '#f87171', '#fbbf24', '#a855f7'];
+        for(let i=0; i<50; i++) {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti');
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 5000);
+        }
+    }
+
+
+    // Supabase Setup
     const supabaseUrl = 'https://bfcpipcvnbjpsslpsuga.supabase.co';
     const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmY3BpcGN2bmJqcHNzbHBzdWdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ1MjUxMTYsImV4cCI6MjEwMDEwMTExNn0.ysxPH4690n2Khob1N2TnOyItXLv3cVeahmmBVZ0lhOo';
     const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 
-    // ========================================
-    // GAME STATE
-    // ========================================
-    let solutionBoard = [];  // The complete solved board
-    let puzzleBoard = [];    // The puzzle (0 = empty)
-    let currentBoard = [];   // What the player sees (user entries)
-    let pencilMarks = [];    // 9×9 array of Sets
+    // Game State
+    let solutionBoard = [];
+    let puzzleBoard = [];
+    let currentBoard = [];
+    let pencilMarks = [];
     let selectedRow = -1;
     let selectedCol = -1;
     let mistakes = 0;
@@ -913,9 +1126,6 @@
         expert: 56
     };
 
-    // ========================================
-    // SUDOKU GENERATOR (Backtracking)
-    // ========================================
     function generateSolution() {
         const board = Array.from({ length: 9 }, () => Array(9).fill(0));
         fillBoard(board);
@@ -942,15 +1152,8 @@
     }
 
     function isValid(board, row, col, num) {
-        // Check row
-        for (let c = 0; c < 9; c++) {
-            if (board[row][c] === num) return false;
-        }
-        // Check column
-        for (let r = 0; r < 9; r++) {
-            if (board[r][col] === num) return false;
-        }
-        // Check 3×3 box
+        for (let c = 0; c < 9; c++) if (board[row][c] === num) return false;
+        for (let r = 0; r < 9; r++) if (board[r][col] === num) return false;
         const boxRow = Math.floor(row / 3) * 3;
         const boxCol = Math.floor(col / 3) * 3;
         for (let r = boxRow; r < boxRow + 3; r++) {
@@ -983,19 +1186,17 @@
         return puzzle;
     }
 
-    // ========================================
-    // GAME INITIALIZATION
-    // ========================================
     function startNewGame() {
         document.getElementById('win-overlay').classList.remove('active');
         document.getElementById('new-game-panel').style.display = 'none';
 
+        localStorage.removeItem('sudoku-autosave');
+
         solutionBoard = generateSolution();
         puzzleBoard = createPuzzle(solutionBoard, DIFFICULTY_CELLS_TO_REMOVE[difficulty]);
         currentBoard = puzzleBoard.map(row => [...row]);
-        pencilMarks = Array.from({ length: 9 }, () =>
-            Array.from({ length: 9 }, () => new Set())
-        );
+        pencilMarks = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
+        
         selectedRow = -1;
         selectedCol = -1;
         mistakes = 0;
@@ -1008,17 +1209,16 @@
         updateMistakesUI();
         updateTimer();
         startTimer();
-        renderGrid();
+        renderGrid(true); // true = animate reveal
         renderNumpad();
         updatePencilButton();
 
         showToast('New game started!', 'info');
+        playClickSound();
+        saveLocal();
     }
 
-    // ========================================
-    // RENDERING
-    // ========================================
-    function renderGrid() {
+    function renderGrid(animateReveal = false) {
         const grid = document.getElementById('sudoku-grid');
         grid.innerHTML = '';
 
@@ -1026,6 +1226,11 @@
             for (let c = 0; c < 9; c++) {
                 const cell = document.createElement('div');
                 cell.className = 'cell';
+                if (animateReveal) {
+                    cell.classList.add('reveal');
+                    cell.style.animationDelay = `${(r * 9 + c) * 0.005}s`;
+                }
+                
                 cell.dataset.row = r;
                 cell.dataset.col = c;
 
@@ -1037,7 +1242,6 @@
                     cell.textContent = value;
                 } else if (value !== 0) {
                     cell.textContent = value;
-                    // Check if it's wrong
                     if (value !== solutionBoard[r][c]) {
                         cell.classList.add('error');
                     }
@@ -1052,15 +1256,12 @@
                     cell.appendChild(markContainer);
                 }
 
-                // Highlighting
                 if (r === selectedRow && c === selectedCol) {
                     cell.classList.add('selected');
                 } else if (selectedRow >= 0 && selectedCol >= 0) {
-                    // Crosshair highlight
                     if (r === selectedRow || c === selectedCol) {
                         cell.classList.add('highlighted');
                     }
-                    // Same 3×3 box
                     const selBoxR = Math.floor(selectedRow / 3) * 3;
                     const selBoxC = Math.floor(selectedCol / 3) * 3;
                     const cellBoxR = Math.floor(r / 3) * 3;
@@ -1068,7 +1269,6 @@
                     if (selBoxR === cellBoxR && selBoxC === cellBoxC) {
                         cell.classList.add('highlighted');
                     }
-                    // Same number highlight
                     const selectedVal = currentBoard[selectedRow][selectedCol];
                     if (selectedVal !== 0 && value === selectedVal) {
                         cell.classList.add('same-number');
@@ -1076,7 +1276,6 @@
                 }
 
                 cell.addEventListener('click', () => selectCell(r, c));
-
                 grid.appendChild(cell);
             }
         }
@@ -1090,60 +1289,42 @@
             const btn = document.createElement('button');
             btn.className = 'numpad-btn';
 
-            // Count remaining for this number
             let placed = 0;
             for (let r = 0; r < 9; r++)
                 for (let c = 0; c < 9; c++)
                     if (currentBoard[r][c] === n) placed++;
 
             const remaining = 9 - placed;
-
             btn.innerHTML = `${n}<span class="remaining">${remaining}</span>`;
 
-            if (remaining <= 0) {
-                btn.classList.add('completed');
-            }
-
+            if (remaining <= 0) btn.classList.add('completed');
             btn.addEventListener('click', () => placeNumber(n));
             numpad.appendChild(btn);
         }
     }
 
-    // ========================================
-    // CELL SELECTION
-    // ========================================
     function selectCell(row, col) {
         if (gameOver) return;
         selectedRow = row;
         selectedCol = col;
+        playClickSound();
         renderGrid();
     }
 
-    // ========================================
-    // NUMBER PLACEMENT
-    // ========================================
     function placeNumber(num) {
         if (gameOver) return;
         if (selectedRow < 0 || selectedCol < 0) return;
-        if (puzzleBoard[selectedRow][selectedCol] !== 0) return; // Can't overwrite givens
+        if (puzzleBoard[selectedRow][selectedCol] !== 0) return;
 
         if (isPencilMode) {
-            // Pencil marks
             const marks = pencilMarks[selectedRow][selectedCol];
             const prevMarks = new Set(marks);
-            if (marks.has(num)) {
-                marks.delete(num);
-            } else {
-                marks.add(num);
-            }
-            moveHistory.push({
-                type: 'pencil',
-                row: selectedRow,
-                col: selectedCol,
-                prevMarks: prevMarks,
-                newMarks: new Set(marks)
-            });
+            if (marks.has(num)) marks.delete(num);
+            else marks.add(num);
+            moveHistory.push({ type: 'pencil', row: selectedRow, col: selectedCol, prevMarks: prevMarks, newMarks: new Set(marks) });
+            playClickSound();
             renderGrid();
+            saveLocal();
             return;
         }
 
@@ -1152,25 +1333,16 @@
 
         currentBoard[selectedRow][selectedCol] = num;
         pencilMarks[selectedRow][selectedCol].clear();
-
-        // Auto-remove pencil marks from peers
         removePencilMarksFromPeers(selectedRow, selectedCol, num);
 
-        moveHistory.push({
-            type: 'place',
-            row: selectedRow,
-            col: selectedCol,
-            prevValue: prevValue,
-            newValue: num,
-            prevMarks: prevMarks
-        });
+        moveHistory.push({ type: 'place', row: selectedRow, col: selectedCol, prevValue: prevValue, newValue: num, prevMarks: prevMarks });
 
-        // Check if correct
         if (num !== solutionBoard[selectedRow][selectedCol]) {
             mistakes++;
             updateMistakesUI();
+            playErrorSound();
+            hapticVibrate(100);
 
-            // Flash error
             renderGrid();
             const cellEl = document.querySelector(`.cell[data-row="${selectedRow}"][data-col="${selectedCol}"]`);
             if (cellEl) {
@@ -1181,34 +1353,35 @@
             if (mistakes >= MAX_MISTAKES) {
                 gameOver = true;
                 stopTimer();
+                updateStatsLoss();
                 showToast('Game Over! Too many mistakes.', 'error');
-                setTimeout(() => {
-                    if (confirm('Game Over! Start a new game?')) startNewGame();
-                }, 1000);
+                setTimeout(() => { if (confirm('Game Over! Start a new game?')) startNewGame(); }, 1000);
             }
         } else {
-            // Correct placement
+            playPlaceSound();
             renderGrid();
             const cellEl = document.querySelector(`.cell[data-row="${selectedRow}"][data-col="${selectedCol}"]`);
-            if (cellEl) cellEl.classList.add('correct-flash');
+            if (cellEl) cellEl.classList.add('ripple', 'correct-flash');
         }
 
         renderNumpad();
+        saveLocal();
 
-        // Check win
         if (checkWin()) {
             gameOver = true;
             stopTimer();
+            updateStatsWin(difficulty, timeElapsed);
+            playWinSound();
+            hapticVibrate([200, 100, 200]);
+            triggerConfetti();
             showWinScreen();
+            saveLocal();
         }
     }
 
     function removePencilMarksFromPeers(row, col, num) {
-        // Remove from same row
         for (let c = 0; c < 9; c++) pencilMarks[row][c].delete(num);
-        // Remove from same column
         for (let r = 0; r < 9; r++) pencilMarks[r][col].delete(num);
-        // Remove from same box
         const boxR = Math.floor(row / 3) * 3;
         const boxC = Math.floor(col / 3) * 3;
         for (let r = boxR; r < boxR + 3; r++)
@@ -1216,9 +1389,6 @@
                 pencilMarks[r][c].delete(num);
     }
 
-    // ========================================
-    // ACTIONS
-    // ========================================
     function undoMove() {
         if (gameOver || moveHistory.length === 0) return;
         const move = moveHistory.pop();
@@ -1226,15 +1396,15 @@
         if (move.type === 'place') {
             currentBoard[move.row][move.col] = move.prevValue;
             pencilMarks[move.row][move.col] = move.prevMarks;
-        } else if (move.type === 'pencil') {
-            pencilMarks[move.row][move.col] = move.prevMarks;
-        } else if (move.type === 'erase') {
-            currentBoard[move.row][move.col] = move.prevValue;
+        } else if (move.type === 'pencil' || move.type === 'erase') {
+            currentBoard[move.row][move.col] = move.prevValue || 0;
             pencilMarks[move.row][move.col] = move.prevMarks;
         }
 
+        playClickSound();
         renderGrid();
         renderNumpad();
+        saveLocal();
     }
 
     function eraseCell() {
@@ -1245,45 +1415,33 @@
         const prevValue = currentBoard[selectedRow][selectedCol];
         const prevMarks = new Set(pencilMarks[selectedRow][selectedCol]);
 
-        moveHistory.push({
-            type: 'erase',
-            row: selectedRow,
-            col: selectedCol,
-            prevValue: prevValue,
-            prevMarks: prevMarks
-        });
-
+        moveHistory.push({ type: 'erase', row: selectedRow, col: selectedCol, prevValue: prevValue, prevMarks: prevMarks });
         currentBoard[selectedRow][selectedCol] = 0;
         pencilMarks[selectedRow][selectedCol].clear();
 
+        playClickSound();
         renderGrid();
         renderNumpad();
+        saveLocal();
     }
 
     function togglePencilMode() {
         isPencilMode = !isPencilMode;
         updatePencilButton();
+        playClickSound();
     }
 
     function updatePencilButton() {
         const btn = document.getElementById('btn-pencil');
-        if (isPencilMode) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
-        }
+        if (isPencilMode) btn.classList.add('active');
+        else btn.classList.remove('active');
     }
 
     function giveHint() {
         if (gameOver) return;
-        if (selectedRow < 0 || selectedCol < 0) {
-            showToast('Select a cell first', 'info');
-            return;
-        }
-        if (puzzleBoard[selectedRow][selectedCol] !== 0) {
-            showToast('This cell is already filled', 'info');
-            return;
-        }
+        if (selectedRow < 0 || selectedCol < 0) return showToast('Select a cell first', 'info');
+        if (puzzleBoard[selectedRow][selectedCol] !== 0) return showToast('This cell is already filled', 'info');
+        if (currentBoard[selectedRow][selectedCol] !== 0) return showToast('This cell is already filled', 'info');
 
         const correctValue = solutionBoard[selectedRow][selectedCol];
         currentBoard[selectedRow][selectedCol] = correctValue;
@@ -1291,21 +1449,24 @@
         removePencilMarksFromPeers(selectedRow, selectedCol, correctValue);
         hintsUsed++;
 
+        playPlaceSound();
         renderGrid();
         renderNumpad();
         showToast('Hint revealed!', 'info');
+        saveLocal();
 
-        // Check win
         if (checkWin()) {
             gameOver = true;
             stopTimer();
+            updateStatsWin(difficulty, timeElapsed);
+            playWinSound();
+            hapticVibrate([200, 100, 200]);
+            triggerConfetti();
             showWinScreen();
+            saveLocal();
         }
     }
 
-    // ========================================
-    // WIN CHECK
-    // ========================================
     function checkWin() {
         for (let r = 0; r < 9; r++)
             for (let c = 0; c < 9; c++)
@@ -1325,16 +1486,10 @@
         overlay.classList.add('active');
     }
 
-    // ========================================
-    // TIMER
-    // ========================================
     function startTimer() {
         stopTimer();
         timerInterval = setInterval(() => {
-            if (!gameOver) {
-                timeElapsed++;
-                updateTimer();
-            }
+            if (!gameOver) { timeElapsed++; updateTimer(); saveLocal(); }
         }, 1000);
     }
 
@@ -1343,19 +1498,15 @@
         timerInterval = null;
     }
 
-    function updateTimer() {
-        document.getElementById('timer').textContent = formatTime(timeElapsed);
-    }
+    function updateTimer() { document.getElementById('timer').textContent = formatTime(timeElapsed); }
 
     function formatTime(seconds) {
+        if (!seconds) return '00:00';
         const m = Math.floor(seconds / 60).toString().padStart(2, '0');
         const s = (seconds % 60).toString().padStart(2, '0');
         return `${m}:${s}`;
     }
 
-    // ========================================
-    // MISTAKES UI
-    // ========================================
     function updateMistakesUI() {
         const dots = document.querySelectorAll('#mistakes-dots .mistake-dot');
         dots.forEach((dot, i) => {
@@ -1364,9 +1515,6 @@
         });
     }
 
-    // ========================================
-    // DIFFICULTY
-    // ========================================
     function selectDifficulty(diff) {
         difficulty = diff;
         document.querySelectorAll('.diff-btn').forEach(btn => btn.classList.remove('selected'));
@@ -1376,6 +1524,7 @@
         badge.textContent = diff.toUpperCase();
         badge.className = `difficulty-badge difficulty-${diff}`;
 
+        playClickSound();
         startNewGame();
     }
 
@@ -1383,11 +1532,9 @@
         const panel = document.getElementById('new-game-panel');
         const isVisible = panel.style.display !== 'none';
         panel.style.display = isVisible ? 'none' : 'block';
+        playClickSound();
     }
 
-    // ========================================
-    // TOAST NOTIFICATIONS
-    // ========================================
     function showToast(message, type = 'info') {
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
@@ -1397,14 +1544,13 @@
         setTimeout(() => toast.remove(), 3000);
     }
 
-    // ========================================
-    // AUTH MODAL
-    // ========================================
     let currentUser = null;
 
     function toggleAuthModal() {
         const modal = document.getElementById('auth-modal');
         modal.classList.toggle('active');
+        document.getElementById('auth-pending').style.display = 'none';
+        playClickSound();
     }
 
     function updateAuthUI() {
@@ -1424,22 +1570,18 @@
         }
     }
 
-    // ========================================
-    // SUPABASE AUTH FUNCTIONS
-    // ========================================
     async function registerUser() {
         const email = document.getElementById('user-email').value;
         const password = document.getElementById('user-password').value;
         if (!email || !password) return showToast('Email and password are required.', 'error');
-
+        
+        playClickSound();
         const { data, error } = await supabaseClient.auth.signUp({ email, password });
         if (error) {
             showToast('Registration failed: ' + error.message, 'error');
         } else {
-            currentUser = data.user;
-            updateAuthUI();
-            showToast('Registration successful! You are now signed in.', 'success');
-            toggleAuthModal();
+            showToast('Check your email to confirm your account', 'info');
+            document.getElementById('auth-pending').style.display = 'block';
         }
     }
 
@@ -1448,6 +1590,7 @@
         const password = document.getElementById('user-password').value;
         if (!email || !password) return showToast('Email and password are required.', 'error');
 
+        playClickSound();
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) {
             showToast('Sign in failed: ' + error.message, 'error');
@@ -1461,6 +1604,7 @@
     }
 
     async function logoutUser() {
+        playClickSound();
         const { error } = await supabaseClient.auth.signOut();
         if (error) {
             showToast('Logout error: ' + error.message, 'error');
@@ -1472,70 +1616,55 @@
         }
     }
 
-    // ========================================
-    // CLOUD SAVE / LOAD
-    // ========================================
     async function saveGameToCloud() {
+        playClickSound();
         if (!currentUser) return showToast('You must be signed in to save.', 'error');
 
         showToast('⏳ Saving to cloud...', 'info');
-
         const gameState = {
             current_board: currentBoard,
             puzzle_board: puzzleBoard,
             solution_board: solutionBoard,
-            pencil_marks: pencilMarks.map(row => row.map(s => [...s])),
+            pencil_marks: pencilMarks.map(row => row.map(s => Array.from(s))),
             time: timeElapsed,
             mistakes: mistakes,
             difficulty: difficulty,
-            hints_used: hintsUsed
+            hints_used: hintsUsed,
+            game_over: gameOver
         };
 
         const { error } = await supabaseClient
             .from('game_states')
-            .upsert({
-                user_id: currentUser.id,
-                board_data: gameState,
-                updated_at: new Date().toISOString()
-            });
+            .upsert({ user_id: currentUser.id, board_data: gameState, updated_at: new Date().toISOString() });
 
-        if (error) {
-            showToast('Save failed: ' + error.message, 'error');
-        } else {
-            showToast('Game saved to cloud!', 'success');
-        }
+        if (error) showToast('Save failed: ' + error.message, 'error');
+        else showToast('Game saved to cloud!', 'success');
     }
 
     async function loadGameFromCloud() {
+        playClickSound();
         if (!currentUser) return showToast('You must be signed in to load.', 'error');
 
         showToast('⏳ Loading from cloud...', 'info');
-
         const { data, error } = await supabaseClient
-            .from('game_states')
-            .select('board_data')
-            .eq('user_id', currentUser.id)
-            .single();
+            .from('game_states').select('board_data').eq('user_id', currentUser.id).single();
 
-        if (error || !data) {
-            showToast('No saved game found.', 'info');
-            return;
-        }
+        if (error || !data) return showToast('No saved game found.', 'info');
 
         const state = data.board_data;
         currentBoard = state.current_board;
         puzzleBoard = state.puzzle_board;
         solutionBoard = state.solution_board;
-        pencilMarks = state.pencil_marks.map(row =>
-            row.map(arr => new Set(arr))
-        );
+        pencilMarks = state.pencil_marks.map(row => row.map(arr => new Set(arr)));
         timeElapsed = state.time || 0;
         mistakes = state.mistakes || 0;
         difficulty = state.difficulty || 'easy';
         hintsUsed = state.hints_used || 0;
-        gameOver = false;
+        gameOver = state.game_over || false;
+        
         selectedRow = -1;
         selectedCol = -1;
+        moveHistory = [];
 
         const badge = document.getElementById('difficulty-badge');
         badge.textContent = difficulty.toUpperCase();
@@ -1543,16 +1672,14 @@
 
         updateMistakesUI();
         updateTimer();
-        startTimer();
+        if (!gameOver) startTimer();
         renderGrid();
         renderNumpad();
+        saveLocal();
 
         showToast('Game loaded from cloud!', 'success');
     }
 
-    // ========================================
-    // CHECK EXISTING SESSION ON LOAD
-    // ========================================
     async function checkSession() {
         const { data: { user } } = await supabaseClient.auth.getUser();
         if (user) {
@@ -1561,9 +1688,6 @@
         }
     }
 
-    // ========================================
-    // KEYBOARD SUPPORT
-    // ========================================
     document.addEventListener('keydown', (e) => {
         if (gameOver) return;
         const key = e.key;
@@ -1588,12 +1712,11 @@
         }
     });
 
-    // ========================================
-    // INIT
-    // ========================================
     checkSession();
-    startNewGame();
-
+    if (!loadLocal()) {
+        startNewGame();
+    }
+    
     </script>
 </body>
 </html>
