@@ -1636,18 +1636,19 @@
             game_over: gameOver
         };
 
-        const { data: existing } = await supabaseClient
+        const { data: existingRecords } = await supabaseClient
             .from('game_states')
             .select('id')
             .eq('user_id', currentUser.id)
-            .maybeSingle();
+            .order('updated_at', { ascending: false })
+            .limit(1);
 
         let dbError;
-        if (existing) {
+        if (existingRecords && existingRecords.length > 0) {
             const { error } = await supabaseClient
                 .from('game_states')
                 .update({ board_data: gameState, updated_at: new Date().toISOString() })
-                .eq('id', existing.id);
+                .eq('id', existingRecords[0].id);
             dbError = error;
         } else {
             const { error } = await supabaseClient
