@@ -18,3 +18,4 @@ ios/
 # Environment
 .env
 .env.local
+.vercel
