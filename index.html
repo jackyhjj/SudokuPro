@@ -890,16 +890,19 @@
     
     function initAudio() {
         if (!audioCtx) {
-            audioCtx = new AudioContext();
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            audioCtx = new AudioCtx();
         }
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
         }
     }
 
     function playOscillator(freq, type, duration, vol) {
         if (localStorage.getItem('sudoku-muted') === 'true') return;
         initAudio();
+        if (!audioCtx) return;
         const osc = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
         osc.type = type;
@@ -1635,7 +1638,7 @@
 
         const { error } = await supabaseClient
             .from('game_states')
-            .upsert({ user_id: currentUser.id, board_data: gameState, updated_at: new Date().toISOString() });
+            .upsert({ user_id: currentUser.id, board_data: gameState, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
 
         if (error) showToast('Save failed: ' + error.message, 'error');
         else showToast('Game saved to cloud!', 'success');
