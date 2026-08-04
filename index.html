@@ -1031,7 +1031,8 @@
 
     // Local Autosave Setup
     function saveLocal() {
-        const gameState = {
+        if (gameOver) return;
+        const state = {
             current_board: currentBoard,
             puzzle_board: puzzleBoard,
             solution_board: solutionBoard,
@@ -1358,6 +1359,7 @@
                 stopTimer();
                 updateStatsLoss();
                 showToast('Game Over! Too many mistakes.', 'error');
+                clearSaveStates();
                 setTimeout(() => { if (confirm('Game Over! Start a new game?')) startNewGame(); }, 1000);
             }
         } else {
@@ -1378,7 +1380,7 @@
             hapticVibrate([200, 100, 200]);
             triggerConfetti();
             showWinScreen();
-            saveLocal();
+            clearSaveStates();
         }
     }
 
@@ -1466,7 +1468,7 @@
             hapticVibrate([200, 100, 200]);
             triggerConfetti();
             showWinScreen();
-            saveLocal();
+            clearSaveStates();
         }
     }
 
@@ -1620,9 +1622,17 @@
         }
     }
 
+    async function clearSaveStates() {
+        localStorage.removeItem('sudoku-autosave');
+        if (currentUser) {
+            await supabaseClient.from('game_states').delete().eq('user_id', currentUser.id);
+        }
+    }
+
     async function saveGameToCloud() {
         playClickSound();
         if (!currentUser) return showToast('You must be signed in to save.', 'error');
+        if (gameOver) return showToast('Cannot save a finished game!', 'error');
 
         showToast('⏳ Saving to cloud...', 'info');
         const gameState = {
