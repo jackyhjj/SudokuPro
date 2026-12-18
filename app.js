@@ -260,7 +260,7 @@ const current=()=>G&&!G.done?G:cleanGame(store.get(SAVE,null));
 
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));screen=id;if(id==='home')renderHome();if(id==='scores')renderScores();}
 function renderHome(){
-  const s=user?current():null;$('contBtn').hidden=!s;
+  const s=current();$('contBtn').hidden=!s;
   if(s)$('contInfo').textContent=`${DIFFS[s.diff].name} · ${fmt(s.elapsed)} · ${emptyCount(s.v)} cells left`;
   $('diffList').innerHTML=KEYS.map(k=>{const b=scores[k][0];return `<button class="big" data-d="${k}"><span><b>${DIFFS[k].name}</b><small>${b?'Best '+b.score.toLocaleString()+' · '+fmt(b.time):'No score yet'}</small></span><span class="arrow">›</span></button>`;}).join('');
 }
@@ -393,13 +393,13 @@ let before='home';
 function route(){if(location.hash==='#how-to-play'){if(screen!=='how'){before=screen;if(G&&screen==='game')saveGame();}show('how');window.scrollTo(0,0);}else if(screen==='how')show(before==='game'&&G?'game':'home');}
 addEventListener('hashchange',route);
 $('howBack').onclick=e=>{e.preventDefault();history.length>1&&location.hash==='#how-to-play'?history.back():(location.hash='');};
-$('howPlay').onclick=()=>{history.replaceState(null,'',location.pathname);screen='how';if(G&&!G.done&&user){show('home');return;}newGame('easy');};
+$('howPlay').onclick=()=>{history.replaceState(null,'',location.pathname);screen='how';if(current()){show('home');return;}newGame('easy');};
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){scoreTab=b.dataset.t;renderScores();}});
 let pending=null;
-$('diffList').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(user&&current()){pending=b.dataset.d;$('newSheet').classList.add('on');}else newGame(b.dataset.d);});
+$('diffList').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(current()){pending=b.dataset.d;$('newSheet').classList.add('on');}else newGame(b.dataset.d);});
 $('nsNo').onclick=()=>$('newSheet').classList.remove('on');
 $('nsYes').onclick=()=>{$('newSheet').classList.remove('on');store.set(SAVE,null);G=null;cloudSave();newGame(pending);};
-$('contBtn').onclick=()=>{const s=user?current():null;if(s)resume(s);};
+$('contBtn').onclick=()=>{const s=current();if(s)resume(s);};
 $('wNew').onclick=()=>{$('winSheet').classList.remove('on');show('home');};
 $('wScores').onclick=()=>{$('winSheet').classList.remove('on');show('scores');};
 // Keyboard: click a cell (or move with the arrows) and type a number. Only 1 to 9 are entered; Backspace, Delete or 0 clears.
