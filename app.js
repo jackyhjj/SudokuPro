@@ -388,6 +388,11 @@ $('hintBtn').onclick=hint;$('hintMore').onclick=next;$('hintOk').onclick=()=>{cl
 $('pauseBtn').onclick=()=>{if(G&&!G.done)setPause(!paused);};$('resumeBtn').onclick=()=>setPause(false);
 $('menuBtn').onclick=()=>{saveGame();show('home');};
 $('scoresBtn').onclick=()=>show('scores');$('scBack').onclick=()=>show('home');
+let before='home';
+function route(){if(location.hash==='#how-to-play'){if(screen!=='how'){before=screen;if(G&&screen==='game')saveGame();}show('how');window.scrollTo(0,0);}else if(screen==='how')show(before==='game'&&G?'game':'home');}
+addEventListener('hashchange',route);
+$('howBack').onclick=e=>{e.preventDefault();history.length>1&&location.hash==='#how-to-play'?history.back():(location.hash='');};
+$('howPlay').onclick=()=>{history.replaceState(null,'',location.pathname);screen='how';if(G&&!G.done&&user){show('home');return;}newGame('easy');};
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){scoreTab=b.dataset.t;renderScores();}});
 let pending=null;
 $('diffList').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(user&&current()){pending=b.dataset.d;$('newSheet').classList.add('on');}else newGame(b.dataset.d);});
@@ -506,6 +511,6 @@ $('authForgot').onclick=async()=>{const email=$('authEmail').value.trim();if(!em
   const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});busy(false);
   authMsg(error?error.message:'If that email has an account, a reset link is on its way.',!!error);};
 paintAcct();
-const boot=d=>{const g=cleanGame(d?.G);if(g)store.set(SAVE,g);renderHome();};
+const boot=d=>{const g=cleanGame(d?.G);if(g)store.set(SAVE,g);renderHome();route();};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
