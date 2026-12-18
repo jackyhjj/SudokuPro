@@ -11,7 +11,7 @@ Single-file Sudoku web app, matching the Pocket Sudoku iPhone widget:
 - Hints use the widget's logic engine: singles, pointing and box-line, naked and hidden pairs/triples, X-Wing, XY-Wing, Swordfish. Each technique takes 3 steps in words with the cells shaded; nothing is placed until you tap "Place it".
 - Easy, Medium and Hard come from the widget's checked puzzle bank (solvable by those techniques); Expert is generated.
 - Every game is a newly made puzzle, graded by the hint engine so it needs exactly its level's techniques (Easy: singles; Medium: up to pointing/box-line; Hard: pairs and triples; Expert: X-Wing, XY-Wing, Swordfish). Hints never have to guess.
-- Timer, and top 10 scores per level.
+- Timer, and top 10 scores per level. Score = base × time factor × share of cells you filled yourself × (1 − 2% per hint step); a puzzle filled by hints scores 0.
 - Accounts (Supabase email + password, same project as SudokuPro): the game in progress and scores sync across devices. Guests play with everything saved on the device; their game and scores move into the account the first time they sign in.
 
 ## One-time setup

@@ -254,7 +254,7 @@ function cleanGame(x){
   for(let i=0;i<81;i++)if(x.g[i]!=='0'&&(x.v[i]!==x.g[i]||x.s[i]!==x.g[i]))return null;
   const notes=Array.isArray(x.notes)&&x.notes.length===81?x.notes.map(n=>Number.isInteger(n)?n&0x3FE:0):Array(81).fill(0);
   const num=(n,max)=>Number.isFinite(n)&&n>=0?Math.min(n,max):0, d=Number.isInteger(x.sel)&&x.sel>=1&&x.sel<=9?x.sel:1;
-  return{diff:x.diff,g:x.g,s:x.s,v:x.v,notes,elapsed:num(x.elapsed,360000),hints:Math.floor(num(x.hints,10000)),done:false,sel:d,hl:Number.isInteger(x.hl)&&x.hl>=1&&x.hl<=9?x.hl:null,hint:null,at:num(x.at,1e15)};
+  return{diff:x.diff,g:x.g,s:x.s,v:x.v,notes,elapsed:num(x.elapsed,360000),hints:Math.floor(num(x.hints,10000)),byHint:Math.min(81,Math.floor(num(x.byHint,81))),done:false,sel:d,hl:Number.isInteger(x.hl)&&x.hl>=1&&x.hl<=9?x.hl:null,hint:null,at:num(x.at,1e15)};
 }
 const current=()=>G&&!G.done?G:cleanGame(store.get(SAVE,null));
 
@@ -304,7 +304,7 @@ function render(){
 }
 
 /* moves */
-const snapH=()=>{hist.push({v:G.v,n:G.notes.slice()});if(hist.length>300)hist.shift();};
+const snapH=()=>{hist.push({v:G.v,n:G.notes.slice(),b:G.byHint||0});if(hist.length>300)hist.shift();};
 function tapCell(i){
   if(!G||G.done||paused)return;
   if(kb){cur=i;if(G.hint)closeHint();render();return;}
@@ -318,14 +318,15 @@ function tapCell(i){
   saveGame();render();checkWin();
 }
 function pick(d){if(!G||G.done||paused)return;G.hl=G.hl===d?null:d;G.sel=d;eraseMode=false;if(G.hint)closeHint();saveGame();render();}
-function undo(){if(!G||G.done||paused)return;const h=hist.pop();if(!h){toast('Nothing to undo');return;}G.v=h.v;G.notes=h.n;closeHint();saveGame();render();}
+function undo(){if(!G||G.done||paused)return;const h=hist.pop();if(!h){toast('Nothing to undo');return;}G.v=h.v;G.notes=h.n;G.byHint=h.b||0;closeHint();saveGame();render();}
 
 function checkWin(){
   if(G.v.includes('0'))return;
   if(G.v!==G.s){toast('The board is full, but something is off. Try a hint.');return;}
   G.done=true;G.hint=null;closeHint();render();
   const D=DIFFS[G.diff],t=Math.max(1,Math.round(G.elapsed));
-  const score=Math.round(D.base*Math.min(2,Math.max(.25,D.par/t))*Math.max(.3,1-.05*G.hints));
+  const open=G.g.split('').filter(x=>x==='0').length,mine=Math.max(0,open-(G.byHint||0))/Math.max(1,open);
+  const score=Math.round(D.base*Math.min(2,Math.max(.25,D.par/t))*mine*Math.max(0,1-.02*G.hints));
   const entry={score,time:t,hints:G.hints,date:Date.now()},list=scores[G.diff];
   list.push(entry);list.sort((a,b)=>b.score-a.score||a.time-b.time);list.splice(10);store.set(SCORES,scores);cloudScore(G.diff,entry,G.g);
   const rank=list.indexOf(entry)+1;
@@ -346,7 +347,7 @@ function next(){
   if(hv.k<hv.total){h.k++;G.hints++;saveGame();render();return;}
   const L=h.chain.at(-1);snapH();
   if(L.t==='wrong')put(G,L.i,'0');
-  else{put(G,L.i,String(L.d));G.notes[L.i]=0;for(const p of PEERS[L.i])G.notes[p]&=~(1<<L.d);}
+  else{if(G.v[L.i]==='0')G.byHint=(G.byHint||0)+1;put(G,L.i,String(L.d));G.notes[L.i]=0;for(const p of PEERS[L.i])G.notes[p]&=~(1<<L.d);}
   closeHint();saveGame();render();checkWin();
 }
 function openHint(){$('tools').style.display='none';$('hintCard').classList.add('on');saveGame();render();}
@@ -357,7 +358,7 @@ function newGame(diff){
   closeHint();$('winSheet').classList.remove('on');show('game');
   $('gTitle').textContent=DIFFS[diff].name;$('loadVeil').classList.add('on');G=null;cur=-1;hist=[];notesMode=false;eraseMode=false;setPause(false);
   setTimeout(async()=>{const p=await makePuzzle(diff);
-    G={diff,g:p.g,s:p.s,v:p.g,notes:Array(81).fill(0),elapsed:0,hints:0,done:false,sel:1,hl:null,hint:null};
+    G={diff,g:p.g,s:p.s,v:p.g,notes:Array(81).fill(0),elapsed:0,hints:0,byHint:0,done:false,sel:1,hl:null,hint:null};
     $('loadVeil').classList.remove('on');saveGame();render();},30);
 }
 function resume(g){G=cleanGame(g);if(!G)return;hist=[];notesMode=false;eraseMode=false;show('game');$('gTitle').textContent=DIFFS[G.diff].name;$('loadVeil').classList.remove('on');setPause(false);
