@@ -5,6 +5,7 @@ Single-file Sudoku web app, matching the Pocket Sudoku iPhone widget:
 - Pick a number, then tap cells to place it (tap again to clear). Notes and Erase modes, undo.
 - Keyboard: click a cell or move with the arrow keys, then type 1 to 9; Backspace, Delete or 0 clears. Only digits are entered.
 - Continue shows whenever a game is saved (on this device for guests, in the account when signed in), and is hidden when there is none.
+- Home Screen app: icon, manifest and an offline copy (`sw.js`, network first so updates show at once; Supabase requests are never cached). On iPhone the home screen shows a tip: Safari → Share → Add to Home Screen.
 - How to play: a short guide for newcomers at `#how-to-play` (linked from the home screen; the link can be shared).
 - A number that matches the solution turns green and locks.
 - Tapping the chosen number again highlights every row and column that holds it.

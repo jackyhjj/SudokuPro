@@ -512,6 +512,24 @@ $('authForgot').onclick=async()=>{const email=$('authEmail').value.trim();if(!em
   const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});busy(false);
   authMsg(error?error.message:'If that email has an account, a reset link is on its way.',!!error);};
 paintAcct();
+/* ===== Home Screen app ===== */
+// Offline copy (network first, so updates show at once). Skipped where service workers aren't allowed.
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+// A tip on how to add the app to the Home Screen: iPhone and iPad have no install button, so it says where to tap.
+{
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const inApp=/FBAN|FBAV|Instagram|Line\/|WhatsApp|GSA\/|CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+  const off=store.get('psudoku.installTip',0);
+  let deferred=null;
+  const showTip=()=>{if(standalone||off)return;$('install').hidden=false;};
+  const share='<svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+  if(ios){$('installHow').innerHTML=inApp?'Open this page in Safari, tap Share '+share+' (in the ••• menu), then <b style="display:inline;font-size:inherit">Add to Home Screen</b>.':'In Safari, tap Share '+share+' (in the ••• menu), then <b style="display:inline;font-size:inherit">Add to Home Screen</b>.';showTip();}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installHow').textContent='It opens full screen, like an app.';$('installGo').hidden=false;showTip();});
+  $('installGo').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('install').hidden=true;};
+  $('installX').onclick=()=>{$('install').hidden=true;store.set('psudoku.installTip',1);};
+  addEventListener('appinstalled',()=>{$('install').hidden=true;});
+}
 const boot=d=>{const g=cleanGame(d?.G);if(g)store.set(SAVE,g);renderHome();route();};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

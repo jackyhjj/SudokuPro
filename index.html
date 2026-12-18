@@ -6,6 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sudoku">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFF4EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B140F" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>Pocket Sudoku</title>
 <meta name="claude:search" content="A Sudoku game for phone with four levels: pick a number, then tap cells to place it. Right numbers turn green and lock, pencil notes, undo, a timer and a top 10 score table per level. Hints walk through real solving techniques step by step, such as singles, pointing pairs, naked pairs and X-Wing, with the cells shaded. Warm orange and brown look, like a paper puzzle book.">
 <script src="vendor/supabase.js"></script>
@@ -39,6 +45,14 @@ h1{font-size:40px;line-height:1.05;text-align:center;margin:0 0 6px}
 .big.cont{background:var(--ink);color:var(--bg);border-color:var(--ink)}.big.cont small{color:inherit;opacity:.75}
 .lbl{font-size:15px;color:var(--muted);margin:14px 4px 8px}
 .arrow{font-size:22px;opacity:.6}
+.install{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;margin:0 0 12px}
+.install img{border-radius:10px;flex:none}
+.install div{flex:1;font-size:15px;line-height:1.35}.install b{display:block;font-size:16px}
+.install span{color:var(--muted)}
+.install .share{display:inline-block;width:16px;height:18px;vertical-align:-3px;margin:0 2px;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.install button{flex:none;height:40px;border-radius:20px}
+#installGo{padding:0 16px;background:var(--ink);color:var(--bg);font-weight:600}
+.install .x{width:40px;font-size:24px;color:var(--muted)}
 .howlink{display:block;text-align:center;color:var(--acc);font-weight:600;font-size:17px;padding:12px;margin-top:4px}
 .acct{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;margin-bottom:12px;font-size:14px;color:var(--muted)}
 .acct[hidden]{display:none}
@@ -58,6 +72,12 @@ h1{font-size:40px;line-height:1.05;text-align:center;margin:0 0 6px}
   <h1>Pocket Sudoku</h1>
   <p class="sub">Pick a number, tap where it goes. Right numbers turn green.</p>
   <div class="acct" id="acct"><span id="acctText">Playing as guest · saved on this device</span><button id="acctBtn">Sign in</button></div>
+  <div class="install" id="install" hidden>
+    <img src="/icons/apple-touch-icon.png" alt="" width="44" height="44">
+    <div><b>Put Pocket Sudoku on your Home Screen</b><span id="installHow"></span></div>
+    <button id="installGo" hidden>Install</button>
+    <button class="x" id="installX" aria-label="Hide this tip">×</button>
+  </div>
   <button id="contBtn" class="big cont" hidden><span><b>Continue</b><small id="contInfo"></small></span><span class="arrow">›</span></button>
   <div class="lbl">New game</div>
   <div id="diffList"></div>
