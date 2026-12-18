@@ -7,6 +7,14 @@ Single-file Sudoku web app, matching the Pocket Sudoku iPhone widget:
 - Tapping the chosen number again highlights every row and column that holds it.
 - Hints use the widget's logic engine: singles, pointing and box-line, naked and hidden pairs/triples, X-Wing, XY-Wing, Swordfish. Each technique takes 3 steps in words with the cells shaded; nothing is placed until you tap "Place it".
 - Easy, Medium and Hard come from the widget's checked puzzle bank (solvable by those techniques); Expert is generated.
-- Timer, and top 10 scores per level, stored in the browser.
+- Every game is a newly made puzzle, graded by the hint engine so it needs exactly its level's techniques (Easy: singles; Medium: up to pointing/box-line; Hard: pairs and triples; Expert: X-Wing, XY-Wing, Swordfish). Hints never have to guess.
+- Timer, and top 10 scores per level.
+- Accounts (Supabase email + password, same project as SudokuPro): the game in progress and scores sync across devices. Guests play with everything saved on the device; their game and scores move into the account the first time they sign in.
+
+## One-time setup
+
+Run `supabase/pocket_sudoku.sql` in Supabase → SQL Editor. It adds `pocket_saves` and `pocket_scores` with row level security (each player sees only their own rows). SudokuPro's `game_states` is untouched.
+
+In Supabase → Authentication → URL Configuration, add the deployed site address to Redirect URLs, so confirmation and password-reset links come back to it.
 
 Static site, no build step: serve `index.html` (Vercel, or Render "Static Site" with publish directory `.`).

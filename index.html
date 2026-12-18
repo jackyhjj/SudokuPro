@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Sudoku">
 <title>Pocket Sudoku</title>
 <meta name="claude:search" content="A Sudoku game for phone with four levels: pick a number, then tap cells to place it. Right numbers turn green and lock, pencil notes, undo, a timer and a top 10 score table per level. Hints walk through real solving techniques step by step, such as singles, pointing pairs, naked pairs and X-Wing, with the cells shaded. Warm orange and brown look, like a paper puzzle book.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -37,11 +38,24 @@ h1{font-size:40px;line-height:1.05;text-align:center;margin:0 0 6px}
 .big.cont{background:var(--ink);color:var(--bg);border-color:var(--ink)}.big.cont small{color:inherit;opacity:.75}
 .lbl{font-size:15px;color:var(--muted);margin:14px 4px 8px}
 .arrow{font-size:22px;opacity:.6}
+.acct{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.acct[hidden]{display:none}
+.acct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct button{height:40px;padding:0 16px;border-radius:20px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;flex:none}
+.acct.in button{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.auth label{display:block;text-align:left;font-size:14px;color:var(--muted);margin:10px 2px 4px}
+.auth input{width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px Outfit,system-ui,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
+.auth input:focus{outline:3px solid var(--acc);outline-offset:1px}
+.auth .msg{min-height:22px;font-size:14px;margin:10px 0;color:var(--muted)}
+.auth .msg.err{color:var(--bad)}
+.auth .btns .pill{flex:1}
+.linkbtn{color:var(--acc);font-weight:500;font-size:15px;height:40px;margin-top:6px}
 </style>
 <section id="home" class="screen on">
   <div class="hero" aria-hidden="true"><i>5</i><i></i><i class="g">3</i><i></i><i>7</i><i></i><i class="g">9</i><i></i><i>1</i></div>
   <h1>Pocket Sudoku</h1>
   <p class="sub">Pick a number, tap where it goes. Right numbers turn green.</p>
+  <div class="acct" id="acct"><span id="acctText">Playing as guest · saved on this device</span><button id="acctBtn">Sign in</button></div>
   <button id="contBtn" class="big cont" hidden><span><b>Continue</b><small id="contInfo"></small></span><span class="arrow">›</span></button>
   <div class="lbl">New game</div>
   <div id="diffList"></div>
@@ -186,6 +200,18 @@ h1{font-size:40px;line-height:1.05;text-align:center;margin:0 0 6px}
   <h2 style="font-size:26px;margin-bottom:14px">Start a new game?</h2>
   <p style="color:var(--muted);margin:0 0 18px">Your current puzzle will be lost.</p>
   <div class="btns"><button class="pill ghost" id="nsNo">Keep playing</button><button class="pill" id="nsYes">Start new</button></div>
+</div></div>
+<div class="sheet" id="authSheet"><div>
+  <h2 style="font-size:28px;margin-bottom:4px" id="authTitle">Sign in</h2>
+  <p style="color:var(--muted);margin:0 0 6px">Your game in progress and best scores follow you to any device.</p>
+  <form class="auth" id="authForm" novalidate>
+    <label for="authEmail" id="authEmailL">Email</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" required>
+    <label for="authPass">Password (6 characters or more)</label><input id="authPass" type="password" autocomplete="current-password" minlength="6" required>
+    <div class="msg" id="authMsg" role="status"></div>
+    <div class="btns"><button type="button" class="pill ghost" id="authUp">Create account</button><button type="submit" class="pill" id="authIn">Sign in</button></div>
+    <button type="button" class="linkbtn" id="authForgot">Forgot password?</button>
+    <button type="button" class="linkbtn" id="authClose" style="display:block;margin:0 auto">Not now</button>
+  </form>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -394,13 +420,14 @@ const DIFFS = {
   easy:   {name:'Easy',   base:1000, par:360},
   medium: {name:'Medium', base:2000, par:600},
   hard:   {name:'Hard',   base:3500, par:960},
-  expert: {name:'Expert', base:5000, par:1440, givens:24}
+  expert: {name:'Expert', base:5000, par:1440}
 };
 const KEYS = Object.keys(DIFFS);
 const RO=i=>(i/9)|0, CO=i=>i%9, BX=i=>unitsOf(i)[2]-18;
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
-/* Expert puzzles: generated, unique solution. Hints may fall back to showing the solution digit when no taught technique applies. */
+/* Puzzles: every game is newly made (never a stored one). Each is then solved by the hint engine and kept only if it
+   needs the techniques of its level and nothing beyond them, so every hint step is a real technique, never a guess. */
 function search(g0,limit,random){
   const g=g0.slice(),R=Array(9).fill(0),C=Array(9).fill(0),B=Array(9).fill(0);let count=0,first=null;
   for(let i=0;i<81;i++){const d=g[i];if(d){const b=1<<d;if((R[RO(i)]|C[CO(i)]|B[BX(i)])&b)return{count:0};R[RO(i)]|=b;C[CO(i)]|=b;B[BX(i)]|=b;}}
@@ -411,23 +438,33 @@ function search(g0,limit,random){
     for(const d of ds)if(bm&(1<<d)){const b=1<<d;g[best]=d;R[r]|=b;C[c]|=b;B[x]|=b;rec();g[best]=0;R[r]&=~b;C[c]&=~b;B[x]&=~b;if(count>=limit)return;}})();
   return{count,first};
 }
-function makeExpert(){
-  const sol=search(Array(81).fill(0),1,true).first,g=sol.slice();let filled=81;
-  for(const i of shuf([...Array(81).keys()])){if(filled<=DIFFS.expert.givens)break;const k=g[i];g[i]=0;if(search(g,2,false).count===1)filled--;else g[i]=k;}
-  return{g:g.join(''),s:sol.join('')};
+function carve(givens){const sol=search(Array(81).fill(0),1,true).first,g=sol.slice();let f=81;
+  for(const i of shuf([...Array(81).keys()])){if(f<=givens)break;const k=g[i];g[i]=0;if(search(g,2,false).count===1)f--;else g[i]=k;}
+  return{g:g.join(''),s:sol.join('')};}
+const TIER={naked:0,hidden:1,point:2,claim:2,nsub:3,hsub:3,fish:4,xyw:4};
+function grade(g){const c=g.split('').map(Number);let top=0;
+  for(let n=0;c.includes(0);n++){if(n>81)return -1;const ch=chainFor(c);if(!ch)return -1;for(const e of ch)top=Math.max(top,TIER[e.t]);const L=ch.at(-1);c[L.i]=L.d;}return top;}
+const SPEC={easy:{giv:36,ok:t=>t===0||t===1},medium:{giv:30,ok:t=>t===1||t===2},hard:{giv:25,ok:t=>t===3},expert:{giv:23,ok:t=>t===4}};
+async function makePuzzle(lv){
+  const sp=SPEC[lv];let fall=null;
+  for(let n=0;n<600;n++){const p=carve(sp.giv),t=grade(p.g);if(sp.ok(t))return p;if(t>=0&&(!fall||t>fall.t))fall={...p,t};if(n%4===3)await new Promise(r=>setTimeout(r,0));}
+  return fall||newPuzzle((Date.now()%2147483000)+1,lv==='expert'?'hard':lv);
 }
 
 /* storage */
 const store={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){return f;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-const SAVE='psudoku.game.v2',OLD='psudoku.game.v1',SCORES='psudoku.scores.v1';
-let scores=store.get(SCORES,{});KEYS.forEach(k=>scores[k]=scores[k]||[]);
+const OLD='psudoku.game.v1';
+let user=null;   // signed-in Supabase user, or null for a guest
+const SAVE_K=()=>'psudoku.game.v2'+(user?'.'+user.id:''), SCORES_K=()=>'psudoku.scores.v1'+(user?'.'+user.id:'');
+let SAVE=SAVE_K(),SCORES=SCORES_K(),scores;
+const loadScores=()=>{scores=store.get(SCORES,{});KEYS.forEach(k=>scores[k]=scores[k]||[]);};loadScores();
 // A game saved by the earlier version (number arrays) is converted, so it can still be continued.
 (()=>{const o=store.get(OLD,null);if(o&&o.puzzle&&!store.get(SAVE,null))store.set(SAVE,{diff:o.diff,g:o.puzzle.join(''),s:o.solution.join(''),v:o.vals.join(''),notes:o.notes,elapsed:o.elapsed,hints:o.hints,done:false,sel:1,hl:null,hint:null});store.set(OLD,null);})();
 
 /* state: G mirrors the widget's state (g givens, s solution, v board as 81-char strings) plus notes, time and hint steps */
 let G=null,notesMode=false,eraseMode=false,paused=false,hist=[],scoreTab='medium',screen='home';
 const fmt=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`;};
-const saveGame=()=>{store.set(SAVE,G&&!G.done?G:null);window.claude?.hot?.snapshot?.(()=>({G}));};
+const saveGame=()=>{if(G)G.at=Date.now();store.set(SAVE,G&&!G.done?G:null);window.claude?.hot?.snapshot?.(()=>({G}));cloudSoon();};
 const current=()=>G&&!G.done?G:store.get(SAVE,null);
 
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));screen=id;if(id==='home')renderHome();if(id==='scores')renderScores();}
@@ -496,11 +533,11 @@ function checkWin(){
   const D=DIFFS[G.diff],t=Math.max(1,Math.round(G.elapsed));
   const score=Math.round(D.base*Math.min(2,Math.max(.25,D.par/t))*Math.max(.3,1-.05*G.hints));
   const entry={score,time:t,hints:G.hints,date:Date.now()},list=scores[G.diff];
-  list.push(entry);list.sort((a,b)=>b.score-a.score||a.time-b.time);list.splice(10);store.set(SCORES,scores);
+  list.push(entry);list.sort((a,b)=>b.score-a.score||a.time-b.time);list.splice(10);store.set(SCORES,scores);cloudScore(G.diff,entry,G.g);
   const rank=list.indexOf(entry)+1;
   $('wScore').textContent=score.toLocaleString();$('wTime').textContent=fmt(t);$('wHints').textContent=G.hints;$('wDiff').textContent=D.name;
   $('wRank').textContent=rank===1?`New best ${D.name} score!`:rank?`#${rank} in your ${D.name} top 10`:`Not in your ${D.name} top 10 this time`;
-  scoreTab=G.diff;store.set(SAVE,null);setTimeout(()=>$('winSheet').classList.add('on'),350);
+  scoreTab=G.diff;store.set(SAVE,null);cloudSave();setTimeout(()=>$('winSheet').classList.add('on'),350);
 }
 
 /* hints: the widget's logic chain, one step per tap; the last step places only when you tap Place it */
@@ -525,7 +562,7 @@ function closeHint(){if(G)G.hint=null;$('hintCard').classList.remove('on');$('to
 function newGame(diff){
   closeHint();$('winSheet').classList.remove('on');show('game');
   $('gTitle').textContent=DIFFS[diff].name;$('loadVeil').classList.add('on');G=null;hist=[];notesMode=false;eraseMode=false;setPause(false);
-  setTimeout(()=>{const p=diff==='expert'?makeExpert():newPuzzle((Date.now()%2147483000)+1,diff);
+  setTimeout(async()=>{const p=await makePuzzle(diff);
     G={diff,g:p.g,s:p.s,v:p.g,notes:Array(81).fill(0),elapsed:0,hints:0,done:false,sel:1,hl:null,hint:null};
     $('loadVeil').classList.remove('on');saveGame();render();},30);
 }
@@ -561,7 +598,7 @@ $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s
 let pending=null;
 $('diffList').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(current()){pending=b.dataset.d;$('newSheet').classList.add('on');}else newGame(b.dataset.d);});
 $('nsNo').onclick=()=>$('newSheet').classList.remove('on');
-$('nsYes').onclick=()=>{$('newSheet').classList.remove('on');store.set(SAVE,null);G=null;newGame(pending);};
+$('nsYes').onclick=()=>{$('newSheet').classList.remove('on');store.set(SAVE,null);G=null;cloudSave();newGame(pending);};
 $('contBtn').onclick=()=>{const s=current();if(s)resume(s);};
 $('wNew').onclick=()=>{$('winSheet').classList.remove('on');show('home');};
 $('wScores').onclick=()=>{$('winSheet').classList.remove('on');show('scores');};
@@ -572,6 +609,89 @@ document.addEventListener('keydown',e=>{if(screen!=='game'||!G)return;
   else if(e.key==='h')hint();
   else if((e.metaKey||e.ctrlKey)&&e.key==='z')undo();});
 
+/* ===== Accounts and cloud sync (Supabase) =====
+   Guests play with everything saved on this device. Signed in, the game in progress and the best scores are kept
+   in the account (tables pocket_saves and pocket_scores, each row readable and writable only by its owner). */
+const SUPA_URL='https://bfcpipcvnbjpsslpsuga.supabase.co',SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmY3BpcGN2bmJqcHNzbHBzdWdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ1MjUxMTYsImV4cCI6MjEwMDEwMTExNn0.ysxPH4690n2Khob1N2TnOyItXLv3cVeahmmBVZ0lhOo';
+let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);}catch(e){sb=null;}
+let cloudT=null,cloudOk=true;
+const cloudSoon=()=>{if(!user||!sb)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSave,2500);};
+async function cloudSave(){if(!user||!sb)return;clearTimeout(cloudT);
+  try{const g=G&&!G.done?G:null;const r=g?await sb.from('pocket_saves').upsert({user_id:user.id,game:g,updated_at:new Date().toISOString()}):await sb.from('pocket_saves').delete().eq('user_id',user.id);
+    setCloud(!r.error);}catch(e){setCloud(false);}}
+async function cloudScore(level,e,puzzle){if(!user||!sb)return;
+  try{const r=await sb.from('pocket_scores').insert({user_id:user.id,level,score:e.score,time_s:e.time,hints:e.hints,puzzle,created_at:new Date(e.date).toISOString()});setCloud(!r.error);}catch(x){setCloud(false);}}
+function setCloud(ok){cloudOk=ok;paintAcct();}
+function paintAcct(){
+  const a=$('acct');a.classList.toggle('in',!!user);a.hidden=!sb;
+  $('acctText').textContent=user?(cloudOk?'Signed in as ':'Offline, saving on this device · ')+user.email:'Playing as guest · saved on this device';
+  $('acctBtn').textContent=user?'Sign out':'Sign in';
+}
+async function pullAccount(){
+  // scores: the account's best 10 per level, merged with any this device holds for it
+  try{const {data,error}=await sb.from('pocket_scores').select('level,score,time_s,hints,created_at').eq('user_id',user.id).order('score',{ascending:false}).limit(400);
+    if(!error){const cl={};KEYS.forEach(k=>cl[k]=[]);for(const r of data)if(cl[r.level])cl[r.level].push({score:r.score,time:r.time_s,hints:r.hints,date:Date.parse(r.created_at)});
+      KEYS.forEach(k=>{const seen=new Set(),all=[...cl[k],...scores[k]].filter(e=>{const id=e.date+':'+e.score;if(seen.has(id))return false;seen.add(id);return true;});all.sort((a,b)=>b.score-a.score||a.time-b.time);scores[k]=all.slice(0,10);});
+      store.set(SCORES,scores);}setCloud(!error);}catch(e){setCloud(false);}
+  // game in progress: the newer of the account's and this device's
+  try{const {data,error}=await sb.from('pocket_saves').select('game').eq('user_id',user.id).maybeSingle();
+    if(!error){const local=store.get(SAVE,null),remote=data?.game||null;
+      const pick=remote&&(!local||(remote.at||0)>=(local.at||0))?remote:local;
+      if(pick){store.set(SAVE,pick);if(screen!=='game')G=null;}
+      if(pick&&pick!==remote)cloudSave();}}catch(e){setCloud(false);}
+  if(screen==='home')renderHome();if(screen==='scores')renderScores();
+}
+async function onUser(u){
+  const was=user?.id||null;if((u?.id||null)===was)return;
+  if(screen==='game'&&G)saveGame();
+  const guestGame=!was?store.get(SAVE,null):null,guestScores=!was?scores:null;
+  user=u||null;SAVE=SAVE_K();SCORES=SCORES_K();loadScores();
+  if(screen==='game'){show('home');}
+  G=null;closeHint();
+  if(user){
+    // the first time a guest signs in on this device, their game in progress and scores move into the account
+    if(guestGame&&!store.get(SAVE,null))store.set(SAVE,guestGame);
+    if(guestScores){for(const k of KEYS)for(const e of guestScores[k]){if(!scores[k].some(x=>x.date===e.date&&x.score===e.score)){scores[k].push(e);cloudScore(k,e,null);}}
+      KEYS.forEach(k=>{scores[k].sort((a,b)=>b.score-a.score||a.time-b.time);scores[k].splice(10);});store.set(SCORES,scores);
+      store.set('psudoku.scores.v1',{});store.set('psudoku.game.v2',null);}
+    await pullAccount();
+  }
+  paintAcct();renderHome();
+}
+if(sb){sb.auth.getSession().then(({data})=>onUser(data?.session?.user||null)).catch(()=>paintAcct());
+  sb.auth.onAuthStateChange((ev,session)=>{onUser(session?.user||null);if(ev==='PASSWORD_RECOVERY')recoverMode(true);});}
+// After a reset link: the same sheet asks for the new password only.
+let recovering=false;
+function recoverMode(on){recovering=on;$('authTitle').textContent=on?'Set a new password':'Sign in';
+  ['authEmail','authEmailL','authUp','authForgot'].forEach(id=>$(id).hidden=on);$('authIn').textContent=on?'Save password':'Sign in';
+  $('authPass').autocomplete=on?'new-password':'current-password';authMsg('');if(on)$('authSheet').classList.add('on');}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudSave();});
+
+const authMsg=(t,err)=>{$('authMsg').textContent=t;$('authMsg').classList.toggle('err',!!err);};
+const creds=()=>{const email=$('authEmail').value.trim(),password=$('authPass').value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){authMsg('Enter a valid email.',true);return null;}
+  if(password.length<6){authMsg('Password needs 6 characters or more.',true);return null;}return{email,password};};
+const busy=b=>['authIn','authUp','authForgot'].forEach(id=>$(id).disabled=b);
+$('acctBtn').onclick=async()=>{if(user){if(G&&screen!=='game')await cloudSave();await sb.auth.signOut();toast('Signed out');}else{authMsg('');$('authSheet').classList.add('on');setTimeout(()=>$('authEmail').focus(),50);}};
+$('authClose').onclick=()=>{recoverMode(false);$('authSheet').classList.remove('on');};
+const netMsg=m=>/fetch|network|load failed/i.test(m)?"Can't reach the sign-in server. Check your connection.":m;
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();
+  if(recovering){const p=$('authPass').value;if(p.length<6){authMsg('Password needs 6 characters or more.',true);return;}busy(true);
+    const {error}=await sb.auth.updateUser({password:p});busy(false);if(error){authMsg(netMsg(error.message),true);return;}
+    $('authPass').value='';recoverMode(false);$('authSheet').classList.remove('on');toast('Password saved');return;}
+  const c=creds();if(!c)return;busy(true);authMsg('Signing in…');
+  const {error}=await sb.auth.signInWithPassword(c);busy(false);
+  if(error){authMsg(/invalid/i.test(error.message)?'Email or password is wrong.':netMsg(error.message),true);return;}
+  $('authPass').value='';$('authSheet').classList.remove('on');toast('Signed in');});
+$('authUp').onclick=async()=>{const c=creds();if(!c)return;busy(true);authMsg('Creating account…');
+  const {data,error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});busy(false);
+  if(error){authMsg(netMsg(error.message),true);return;}
+  if(!data.session){authMsg('Check your email to confirm the account, then sign in.');return;}
+  $('authPass').value='';$('authSheet').classList.remove('on');toast('Account created');};
+$('authForgot').onclick=async()=>{const email=$('authEmail').value.trim();if(!email){authMsg('Enter your email first.',true);return;}busy(true);
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});busy(false);
+  authMsg(error?error.message:'If that email has an account, a reset link is on its way.',!!error);};
+paintAcct();
 const boot=d=>{if(d?.G&&!d.G.done&&d.G.g)store.set(SAVE,d.G);renderHome();};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
