@@ -3,6 +3,8 @@
 Single-file Sudoku web app, matching the Pocket Sudoku iPhone widget:
 
 - Pick a number, then tap cells to place it (tap again to clear). Notes and Erase modes, undo.
+- Keyboard: click a cell or move with the arrow keys, then type 1 to 9; Backspace, Delete or 0 clears. Only digits are entered.
+- Continue (resume a saved game) shows only when signed in.
 - A number that matches the solution turns green and locks.
 - Tapping the chosen number again highlights every row and column that holds it.
 - Hints use the widget's logic engine: singles, pointing and box-line, naked and hidden pairs/triples, X-Wing, XY-Wing, Swordfish. Each technique takes 3 steps in words with the cells shaded; nothing is placed until you tap "Place it".
@@ -17,4 +19,4 @@ Run `supabase/pocket_sudoku.sql` in Supabase → SQL Editor. It adds `pocket_sav
 
 In Supabase → Authentication → URL Configuration, add the deployed site address to Redirect URLs, so confirmation and password-reset links come back to it.
 
-Static site, no build step: serve `index.html` (Vercel, or Render "Static Site" with publish directory `.`).
+Static site, no build step: `index.html`, `app.js` and `vendor/supabase.js` (supabase-js 2.45.4, served from this site). `vercel.json` sets a strict Content-Security-Policy (scripts only from this site, network only to the Supabase project) and other security headers.

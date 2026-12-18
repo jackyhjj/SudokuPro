@@ -4,7 +4,7 @@
 -- The game in progress, one per account.
 create table if not exists public.pocket_saves (
   user_id    uuid primary key references auth.users (id) on delete cascade default auth.uid(),
-  game       jsonb not null,
+  game       jsonb not null check (pg_column_size(game) < 16384),
   updated_at timestamptz not null default now()
 );
 
@@ -36,3 +36,10 @@ create policy "own scores read" on public.pocket_scores
 drop policy if exists "own scores add" on public.pocket_scores;
 create policy "own scores add" on public.pocket_scores
   for insert with check (auth.uid() = user_id);
+
+-- Safe to run again on a project where the tables already exist: add the size limit to an existing pocket_saves.
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'pocket_saves_game_size') then
+    alter table public.pocket_saves add constraint pocket_saves_game_size check (pg_column_size(game) < 16384);
+  end if;
+end $$;
