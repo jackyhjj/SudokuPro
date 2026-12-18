@@ -279,7 +279,7 @@ function render(){
   for(let i=0;i<81;i++){
     const c=cells[i],d=v[i],given=G.g[i]!=='0',ok=isRight(G,i);
     let cls=`cell r${RO(i)} c${CO(i)}`+(given?' given':ok?' ok':'');
-    if(hv){cls+=hv.tg.has(i)?' tg':hv.key.has(i)?' key':hv.zone.has(i)?' zone':'';}
+    if(hv){cls+=hv.tg.has(i)?' tg':hv.key.has(i)?' hkey':hv.zone.has(i)?' zone':'';}
     else{if(lit.has(i))cls+=' hl';if(hl&&d===String(hl))cls+=' same';}
     if(bad.has(i)&&!given&&!ok)cls+=' bad';
     if(kb&&i===cur)cls+=' cur';
