@@ -21,4 +21,6 @@ Run `supabase/pocket_sudoku.sql` in Supabase → SQL Editor. It adds `pocket_sav
 
 In Supabase → Authentication → URL Configuration, add the deployed site address to Redirect URLs, so confirmation and password-reset links come back to it.
 
+Visitor counts: Vercel Web Analytics, loaded by one script tag in `index.html` from `/_vercel/insights/script.js` on this site (cookieless, no package needed). Turn it on in Vercel → project → Analytics → Enable; until then that address is empty and nothing is counted.
+
 Static site, no build step: `index.html`, `app.js` and `vendor/supabase.js` (supabase-js 2.45.4, served from this site). `vercel.json` sets a strict Content-Security-Policy (scripts only from this site, network only to the Supabase project) and other security headers.
