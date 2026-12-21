@@ -503,10 +503,21 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault();
   const {error}=await sb.auth.signInWithPassword(c);busy(false);
   if(error){authMsg(/invalid/i.test(error.message)?'Email or password is wrong.':netMsg(error.message),true);return;}
   $('authPass').value='';$('authSheet').classList.remove('on');toast('Signed in');});
+// What Create account tells the person. Supabase says an email is already registered in one of two ways:
+// an error (when email confirmation is off) or a user with no identities and no session (when it is on).
+// Supabase's own API already returns that signal to anyone, so saying it here exposes nothing new.
+const TAKEN='This email already has an account. Tap Sign in, or Forgot password if you don\'t remember it.';
+function signUpOutcome(data,error){
+  if(error)return error.code==='user_already_exists'||/already (registered|exists)/i.test(error.message||'')?{msg:TAKEN,err:true}:{msg:netMsg(error.message),err:true};
+  if(data?.session)return{done:true};
+  const ids=data?.user?.identities;
+  if(Array.isArray(ids)&&ids.length===0)return{msg:TAKEN,err:true};
+  return{msg:'Check your email (and Spam) to confirm the account, then sign in.'};
+}
 $('authUp').onclick=async()=>{const c=creds();if(!c)return;busy(true);authMsg('Creating account…');
   const {data,error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});busy(false);
-  if(error){authMsg(netMsg(error.message),true);return;}
-  if(!data.session){authMsg('Check your email to confirm the account, then sign in.');return;}
+  const out=signUpOutcome(data,error);
+  if(!out.done){authMsg(out.msg,out.err);return;}
   $('authPass').value='';$('authSheet').classList.remove('on');toast('Account created');};
 $('authForgot').onclick=async()=>{const email=$('authEmail').value.trim();if(!email){authMsg('Enter your email first.',true);return;}busy(true);
   const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});busy(false);
