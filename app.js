@@ -305,12 +305,15 @@ function render(){
 
 /* moves */
 const snapH=()=>{hist.push({v:G.v,n:G.notes.slice(),b:G.byHint||0});if(hist.length>300)hist.shift();};
+// Tapping a given number, or one of yours that is right (green and locked), picks that number and highlights every cell that holds it, as the widget does.
+// The cell itself never changes. Notes and Erase stay as they were.
+function showSame(i){if(G.hint)closeHint();const d=+G.v[i];G.sel=d;G.hl=d;saveGame();render();}
 function tapCell(i){
-  if(!G||G.done||paused)return;
-  if(kb){cur=i;if(G.hint)closeHint();render();return;}
+  if(!G||G.done||paused||!Number.isInteger(i)||i<0||i>80)return;
+  const locked=G.g[i]!=='0'||isRight(G,i);
+  if(kb){cur=i;if(locked){showSame(i);return;}if(G.hint)closeHint();render();return;}
+  if(locked){showSame(i);return;}
   if(G.hint)closeHint();
-  if(G.g[i]!=='0')return;
-  if(isRight(G,i)){toast('That number is right and locked');return;}
   const d=G.sel||1;
   if(eraseMode){if(G.v[i]==='0'&&!G.notes[i])return;snapH();put(G,i,'0');G.notes[i]=0;}
   else if(notesMode){if(G.v[i]!=='0'){toast('Clear the number first to add notes');return;}snapH();G.notes[i]^=1<<d;}
