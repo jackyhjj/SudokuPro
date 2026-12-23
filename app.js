@@ -196,6 +196,8 @@ const hintView = st => {
   }
   return { k: h.k, total: n * 3, place: last.t === "wrong" ? "Clear" : "Place", brief: tx[s - 1][0], full: tx[s - 1][1], zone, key, tg, marks, first: tg.size ? [...tg][0] : -1 };
 };
+// Cells where digit d can't go: every row, column and 3x3 box that already holds a d (givens and placed numbers alike).
+const blockedBy = (v, d) => { const out = new Set(), t = String(d); for (let i = 0; i < 81; i++) if (v[i] === t) for (const u of unitsOf(i)) for (const j of UNITS[u]) out.add(j); return out; };
 /* ===== Web app ===== */
 const $ = id => document.getElementById(id);
 const DIFFS = {
@@ -275,7 +277,7 @@ function render(){
   if(!G)return;
   let hv=null;if(G.hint){try{hv=hintView(G);}catch(e){G.hint=null;closeHint();}}
   const v=G.v,bad=clashSet(v),hl=G.hl,sel=G.sel||1;
-  const lit=new Set();if(hl&&!hv)for(let i=0;i<81;i++)if(v[i]===String(hl)){for(const j of UNITS[RO(i)])lit.add(j);for(const j of UNITS[9+CO(i)])lit.add(j);}
+  const lit=hl&&!hv?blockedBy(v,hl):new Set();
   for(let i=0;i<81;i++){
     const c=cells[i],d=v[i],given=G.g[i]!=='0',ok=isRight(G,i);
     let cls=`cell r${RO(i)} c${CO(i)}`+(given?' given':ok?' ok':'');
