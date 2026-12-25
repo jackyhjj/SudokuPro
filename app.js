@@ -435,6 +435,12 @@ document.addEventListener('keydown',e=>{
 /* ===== Accounts and cloud sync (Supabase) =====
    Guests play with everything saved on this device. Signed in, the game in progress and the best scores are kept
    in the account (tables pocket_saves and pocket_scores, each row readable and writable only by its owner). */
+// Visit counts must never see sign-in keys. The links in confirmation and password-reset emails come back with
+// the keys after the # in the address, and Vercel's script reports the whole address, so cut that part off first.
+// This runs before the script (it is deferred), which picks the rule up from the vaq queue.
+const cleanVisit=e=>{const u=new URL(e.url);u.hash='';return{...e,url:u.href};};
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};
+window.va('beforeSend',cleanVisit);
 const SUPA_URL='https://bfcpipcvnbjpsslpsuga.supabase.co',SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmY3BpcGN2bmJqcHNzbHBzdWdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ1MjUxMTYsImV4cCI6MjEwMDEwMTExNn0.ysxPH4690n2Khob1N2TnOyItXLv3cVeahmmBVZ0lhOo';
 let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);}catch(e){sb=null;}
 let cloudT=null,cloudOk=true;

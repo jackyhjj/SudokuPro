@@ -24,4 +24,6 @@ In Supabase → Authentication → URL Configuration, add the deployed site addr
 
 Visitor counts: Vercel Web Analytics, loaded by one script tag in `index.html` from `/_vercel/insights/script.js` on this site (cookieless, no package needed). Turn it on in Vercel → project → Analytics → Enable; until then that address is empty and nothing is counted.
 
+Privacy page: `privacy.html`, linked from the home screen and the sign-in form. Update it (and its date) whenever the app stores something new or a new company receives data. Visit counts have the part after `#` cut from the address (`cleanVisit` in `app.js`), because confirmation and reset links carry sign-in keys there.
+
 Static site, no build step: `index.html`, `app.js` and `vendor/supabase.js` (supabase-js 2.45.4, served from this site). `vercel.json` sets a strict Content-Security-Policy (scripts only from this site, network only to the Supabase project) and other security headers.
