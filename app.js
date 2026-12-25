@@ -440,7 +440,7 @@ let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPA_URL,SUPA
 let cloudT=null,cloudOk=true;
 const cloudSoon=()=>{if(!user||!sb)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSave,2500);};
 async function cloudSave(){if(!user||!sb)return;clearTimeout(cloudT);
-  try{const g=G&&!G.done?G:null;const r=g?await sb.from('pocket_saves').upsert({user_id:user.id,game:g,updated_at:new Date().toISOString()}):await sb.from('pocket_saves').delete().eq('user_id',user.id);
+  try{const g=current();const r=g?await sb.from('pocket_saves').upsert({user_id:user.id,game:g,updated_at:new Date().toISOString()}):await sb.from('pocket_saves').delete().eq('user_id',user.id);
     setCloud(!r.error);}catch(e){setCloud(false);}}
 async function cloudScore(level,e,puzzle){if(!user||!sb)return;
   try{const r=await sb.from('pocket_scores').insert({user_id:user.id,level,score:e.score,time_s:e.time,hints:e.hints,puzzle,created_at:new Date(e.date).toISOString()});setCloud(!r.error);}catch(x){setCloud(false);}}
