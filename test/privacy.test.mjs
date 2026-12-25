@@ -32,3 +32,10 @@ test('the privacy page is linked from the home screen and the sign-in form', () 
   const auth = html.slice(html.indexOf('id="authForm"'), html.indexOf('</form>'));
   assert.ok(home.includes('href="/privacy.html"') && auth.includes('href="/privacy.html"'));
 });
+
+test('the privacy page has a working contact address and no placeholder', () => {
+  const page = read('privacy.html');
+  const m = page.match(/href="mailto:([^"]+)">([^<]+)</);
+  assert.ok(m && m[1] === m[2]);
+  assert.doesNotMatch(page, /\[contact email\]/);
+});
