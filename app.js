@@ -403,7 +403,7 @@ $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s
 let pending=null;
 $('diffList').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(current()){pending=b.dataset.d;$('newSheet').classList.add('on');}else newGame(b.dataset.d);});
 $('nsNo').onclick=()=>$('newSheet').classList.remove('on');
-$('nsYes').onclick=()=>{$('newSheet').classList.remove('on');store.set(SAVE,null);G=null;cloudSave();newGame(pending);};
+$('nsYes').onclick=()=>{$('newSheet').classList.remove('on');store.set(SAVE,null);G=null;cloudSave({done:true});newGame(pending);};
 $('contBtn').onclick=()=>{const s=current();if(s)resume(s);};
 $('wNew').onclick=()=>{$('winSheet').classList.remove('on');show('home');};
 $('wScores').onclick=()=>{$('winSheet').classList.remove('on');show('scores');};
@@ -445,8 +445,10 @@ const SUPA_URL='https://bfcpipcvnbjpsslpsuga.supabase.co',SUPA_KEY='eyJhbGciOiJI
 let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);}catch(e){sb=null;}
 let cloudT=null,cloudOk=true;
 const cloudSoon=()=>{if(!user||!sb)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSave,2500);};
-async function cloudSave(){if(!user||!sb)return;clearTimeout(cloudT);
-  try{const g=G&&!G.done?G:null;const r=g?await sb.from('pocket_saves').upsert({user_id:user.id,game:g,updated_at:new Date().toISOString()}):await sb.from('pocket_saves').delete().eq('user_id',user.id);
+// Saves the open game to the account, or removes it there once it is finished. With no game open there is nothing
+// new to save, so the account's copy is left alone.
+async function cloudSave(game=G){if(!user||!sb||!game)return;clearTimeout(cloudT);
+  try{const g=game.done?null:game;const r=g?await sb.from('pocket_saves').upsert({user_id:user.id,game:g,updated_at:new Date().toISOString()}):await sb.from('pocket_saves').delete().eq('user_id',user.id);
     setCloud(!r.error);}catch(e){setCloud(false);}}
 async function cloudScore(level,e,puzzle){if(!user||!sb)return;
   try{const r=await sb.from('pocket_scores').insert({user_id:user.id,level,score:e.score,time_s:e.time,hints:e.hints,puzzle,created_at:new Date(e.date).toISOString()});setCloud(!r.error);}catch(x){setCloud(false);}}
@@ -467,7 +469,7 @@ async function pullAccount(){
     if(!error){const local=cleanGame(store.get(SAVE,null)),remote=cleanGame(data?.game);
       const pick=remote&&(!local||(remote.at||0)>=(local.at||0))?remote:local;
       if(pick){store.set(SAVE,pick);if(screen!=='game')G=null;}
-      if(pick&&pick!==remote)cloudSave();}}catch(e){setCloud(false);}
+      if(pick&&pick!==remote)cloudSave(pick);}}catch(e){setCloud(false);}
   if(screen==='home')renderHome();if(screen==='scores')renderScores();
 }
 async function onUser(u){
